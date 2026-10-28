@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardPagesController;
+use App\Http\Controllers\OnboardingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -54,6 +58,40 @@ Route::get('/sign-in', function () {
     return view('auth.sign-in');
 })->name('login');
 
+Route::post('/sign-in', [AuthController::class, 'signIn'])->name('signin.attempt');
+
 Route::get('/sign-up', function () {
     return view('auth.sign-up');
 })->name('register');
+
+Route::post('/sign-up', [AuthController::class, 'signUp'])->name('signup.store');
+
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');
+Route::post('/onboarding/trade', [OnboardingController::class, 'saveTrade'])->name('onboarding.trade');
+Route::post('/onboarding/amount', [OnboardingController::class, 'saveAmount'])->name('onboarding.amount');
+Route::post('/onboarding/back', [OnboardingController::class, 'back'])->name('onboarding.back');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+Route::get('/deposit', [DashboardPagesController::class, 'deposit'])->name('deposit.show');
+Route::post('/deposit', [DashboardPagesController::class, 'storeDeposit'])->name('deposit.store');
+Route::get('/withdraw', [DashboardPagesController::class, 'withdraw'])->name('withdraw.show');
+Route::post('/withdraw', [DashboardPagesController::class, 'storeWithdrawal'])->name('withdraw.store');
+Route::get('/buy-crypto', [DashboardPagesController::class, 'buyCrypto'])->name('buy-crypto');
+Route::get('/stock-trading', [DashboardPagesController::class, 'stockTrading'])->name('stock-trading');
+
+Route::get('/deposits-history', [DashboardPagesController::class, 'transactions'])->defaults('tab', 'deposits')->name('transactions.deposits');
+Route::get('/withdrawals-history', [DashboardPagesController::class, 'transactions'])->defaults('tab', 'withdrawals')->name('transactions.withdrawals');
+Route::get('/investments-history', [DashboardPagesController::class, 'transactions'])->defaults('tab', 'investments')->name('transactions.investments');
+Route::get('/earnings-history', [DashboardPagesController::class, 'transactions'])->defaults('tab', 'earnings')->name('transactions.earnings');
+
+Route::get('/kyc/status', [DashboardPagesController::class, 'kycStatus'])->name('kyc.status');
+Route::get('/kyc/form', [DashboardPagesController::class, 'kycForm'])->name('kyc.form');
+Route::post('/kyc/submit', [DashboardPagesController::class, 'submitKyc'])->name('kyc.submit');
+Route::post('/kyc/approve', [DashboardPagesController::class, 'approveKyc'])->name('kyc.approve');
+
+Route::get('/profile', [DashboardPagesController::class, 'profile'])->name('profile');
+Route::put('/profile', [DashboardPagesController::class, 'updateProfile'])->name('profile.update');
+Route::put('/profile/password', [DashboardPagesController::class, 'updatePassword'])->name('profile.password');

@@ -37,11 +37,11 @@
         }
         .loader-dots {
             display: flex;
-            gap: 12px;
+            gap: 4px;
         }
         .loader-dot {
-            width: 16px;
-            height: 16px;
+            width: 26px;
+            height: 26px;
             background: #256A46;
             border-radius: 50%;
             animation: bounce 1.4s infinite ease-in-out;
