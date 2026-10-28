@@ -52,9 +52,37 @@
                     </p>
                 </div>
             </div>
-            <div class="hidden lg:block h-screen relative">
-                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&q=80&auto=format&fit=crop" alt="OrbitX" class="h-full w-full object-cover">
-                <div class="absolute inset-0" style="background-color: rgba(37, 106, 70, 0.15);"></div>
+            <div class="hidden lg:block h-screen relative overflow-hidden">
+                <img src="{{ asset('images/crowdstreet-cta-bg.jpg') }}" alt="OrbitX" class="h-full w-full object-cover">
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.78) 100%);"></div>
+                <div class="absolute top-8 right-8 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-md">
+                    <span class="relative flex h-2 w-2">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#80EAD4] opacity-75"></span>
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-[#80EAD4]"></span>
+                    </span>
+                    <span class="text-xs font-medium tracking-wide text-white">Markets live</span>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 p-12 xl:p-16">
+                    <div class="max-w-xl">
+                        <p class="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-white/60">OrbitX Trading</p>
+                        <h2 class="text-4xl xl:text-5xl font-semibold leading-[1.1] text-white">Markets move fast.<br>Stay ahead of them.</h2>
+                        <p class="mt-5 max-w-md text-base leading-relaxed text-white/75">Trade shares, forex, indices, metals, and energies from a single platform built for decisive investors.</p>
+                        <div class="mt-10 grid grid-cols-3 gap-6 border-t border-white/20 pt-8">
+                            <div>
+                                <p class="text-2xl font-semibold text-white">24/5</p>
+                                <p class="mt-1 text-xs uppercase tracking-wider text-white/55">Global markets</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-semibold text-white">500+</p>
+                                <p class="mt-1 text-xs uppercase tracking-wider text-white/55">Instruments</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-semibold text-white">Live</p>
+                                <p class="mt-1 text-xs uppercase tracking-wider text-white/55">Market data</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

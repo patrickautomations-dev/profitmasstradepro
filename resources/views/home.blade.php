@@ -2,17 +2,24 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="max-w-7xl mx-auto px-6 lg:px-12 pt-16 pb-24">
-    <div class="max-w-4xl">
-        <h1 class="text-5xl md:text-6xl lg:text-7xl font-semibold text-gray-900 leading-[1.05] mb-8 tracking-tight">
-            Diversify beyond Wall Street.
-        </h1>
-        <p class="text-xl md:text-2xl text-gray-700 mb-10 leading-relaxed max-w-3xl">
-            OrbitX makes it easier to add crypto and digital asset investments to your portfolio, including DeFi, blockchain infrastructure, digital asset funds, and more.
-        </p>
-        <a href="/sign-up" class="inline-block px-8 py-3.5 rounded-lg text-base font-medium transition-colors text-white" style="background-color: #256A46;">
-            Get Started
-        </a>
+<section class="relative w-full h-[480px] md:h-[720px] overflow-hidden flex items-center">
+    <video class="absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline preload="metadata" poster="{{ asset('images/hero-poster.jpg') }}">
+        <source src="{{ asset('videos/hero-desktop-2mb.mp4') }}" type="video/mp4">
+    </video>
+    <div class="relative z-10 w-full">
+        <div class="max-w-[1504px] mx-auto px-5 md:px-12">
+            <div class="max-w-[1000px] flex flex-col items-start gap-6 md:gap-8">
+                <h1 class="text-[48px] leading-[54px] md:text-[72px] md:leading-[76px] font-normal text-white tracking-normal">
+                    OrbitX Ultimate Trading Machine*
+                </h1>
+                <p class="text-base leading-[21px] md:text-xl md:leading-7 text-white/90 max-w-3xl">
+                    Trade CFDs on a wide range of instruments, including popular FX pairs, Futures, Indices, Metals, Energies and Shares. Experience the global markets at your fingertips.
+                </p>
+                <a href="/sign-up" class="inline-block px-8 py-3.5 rounded-lg text-base font-medium transition-colors text-white" style="background-color: #256A46;">
+                    Get Started
+                </a>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -154,11 +161,32 @@
     </div>
 </section>
 
-
+<!-- Forex Cross Rates -->
+<section class="max-w-7xl mx-auto px-6 lg:px-12 pb-24">
+    <div class="mb-8">
+        <h2 class="text-3xl md:text-4xl font-semibold text-gray-900 tracking-tight">Forex cross rates.</h2>
+        <p class="text-gray-700 mt-3">Track live exchange rates across the major global currencies.</p>
+    </div>
+    <div class="rounded-lg overflow-hidden border border-gray-200 bg-white h-[400px] md:h-[500px]">
+        <div class="tradingview-widget-container h-full w-full">
+            <div class="tradingview-widget-container__widget h-full w-full"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-forex-cross-rates.js" async>
+            {
+                "width": "100%",
+                "height": "100%",
+                "currencies": ["EUR", "USD", "JPY", "GBP", "CHF", "AUD", "CAD", "NZD", "CNY"],
+                "isTransparent": true,
+                "colorTheme": "light",
+                "locale": "en"
+            }
+            </script>
+        </div>
+    </div>
+</section>
 
 <!-- Stats CTA -->
 <section class="max-w-7xl mx-auto px-6 lg:px-12 py-24">
-    <div class="rounded-2xl p-12 md:p-16 text-center" style="background: linear-gradient(135deg, #1a4d2e 0%, #256A46 50%, #2d7a54 100%);">
+    <div class="rounded-2xl p-12 md:p-16 text-center" style="background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('{{ asset('images/crowdstreet-cta-bg.jpg') }}'); background-size: cover; background-position: center; background-color: #256A46;">
         <h2 class="text-4xl md:text-5xl font-semibold text-white mb-6 leading-tight tracking-tight">
             More than 300,000 and counting.
         </h2>
@@ -186,7 +214,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </summary>
-                <div class="overflow-hidden transition-all duration-300 ease-in-out max-h-0 group-open:max-h-40">
+                <div class="overflow-hidden faq-content">
                     <p class="text-gray-700 leading-relaxed mt-3">OrbitX is a platform that provides accredited investors direct access to digital asset investment opportunities, including crypto funds, DeFi, blockchain infrastructure, Web3 ventures and more.</p>
                 </div>
             </details>
@@ -197,7 +225,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </summary>
-                <div class="overflow-hidden transition-all duration-300 ease-in-out max-h-0 group-open:max-h-40">
+                <div class="overflow-hidden faq-content">
                     <p class="text-gray-700 leading-relaxed mt-3">Digital asset investing involves opportunities not available in traditional markets—such as crypto funds, tokenized assets, and blockchain-based ventures.</p>
                 </div>
             </details>
@@ -208,7 +236,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </summary>
-                <div class="overflow-hidden transition-all duration-300 ease-in-out max-h-0 group-open:max-h-48">
+                <div class="overflow-hidden faq-content">
                     <div class="text-gray-700 leading-relaxed mt-3">
                         <ol class="list-decimal list-inside space-y-1.5">
                             <li>Register and create a free account</li>
@@ -226,7 +254,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </summary>
-                <div class="overflow-hidden transition-all duration-300 ease-in-out max-h-0 group-open:max-h-32">
+                <div class="overflow-hidden faq-content">
                     <p class="text-gray-700 leading-relaxed mt-3">OrbitX does not charge investors account fees. Review offering documents for specifics.</p>
                 </div>
             </details>
@@ -237,7 +265,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </summary>
-                <div class="overflow-hidden transition-all duration-300 ease-in-out max-h-0 group-open:max-h-32">
+                <div class="overflow-hidden faq-content">
                     <p class="text-gray-700 leading-relaxed mt-3">OrbitX’s minimum investment is typically $3,000 but may be higher for certain offerings.</p>
                 </div>
             </details>
@@ -256,4 +284,67 @@
         </a>
     </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
+
+        document.querySelectorAll('.faq-item').forEach(function (item) {
+            const summary = item.querySelector('summary');
+            const content = item.querySelector('summary + div');
+            const icon = summary ? summary.querySelector('svg') : null;
+            if (!summary || !content) return;
+
+            content.style.transition = 'max-height ' + duration + 'ms ease-in-out, opacity ' + duration + 'ms ease-in-out';
+            content.style.maxHeight = item.open ? 'none' : '0px';
+            content.style.opacity = item.open ? '1' : '0';
+
+            summary.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                if (item.dataset.animating === 'true') return;
+
+                if (item.open) {
+                    item.dataset.animating = 'true';
+                    if (icon) icon.style.transform = 'rotate(0deg)';
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                    content.style.opacity = '1';
+
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            content.style.maxHeight = '0px';
+                            content.style.opacity = '0';
+                        });
+                    });
+
+                    window.setTimeout(function () {
+                        item.open = false;
+                        content.style.maxHeight = '0px';
+                        item.dataset.animating = 'false';
+                    }, duration);
+                } else {
+                    item.dataset.animating = 'true';
+                    if (icon) icon.style.transform = 'rotate(180deg)';
+                    item.open = true;
+                    content.style.maxHeight = '0px';
+                    content.style.opacity = '0';
+
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            content.style.maxHeight = content.scrollHeight + 'px';
+                            content.style.opacity = '1';
+                        });
+                    });
+
+                    window.setTimeout(function () {
+                        if (item.open) {
+                            content.style.maxHeight = 'none';
+                        }
+                        item.dataset.animating = 'false';
+                    }, duration);
+                }
+            });
+        });
+    });
+</script>
 @endsection
