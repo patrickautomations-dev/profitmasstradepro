@@ -31,7 +31,7 @@ class AuthController extends Controller
 
         if ($user->suspended_at) {
             throw ValidationException::withMessages([
-                'email' => 'This account has been suspended. Please contact support.',
+                'email' => 'Invalid Credentials. Please contact support.',
             ]);
         }
 
