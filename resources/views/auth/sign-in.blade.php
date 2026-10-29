@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign In - OrbitX</title>
-    <link rel="icon" href="{{ asset('images/logoipsum-custom-logo.svg') }}" type="image/svg+xml">
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -63,9 +63,12 @@
                             Sign In
                         </button>
                     </form>
-                    <p class="mt-6 text-center text-sm text-gray-600">
-                        Don't have an account? <a href="/sign-up" class="font-medium hover:underline" style="color: #256A46;">Sign up</a>
-                    </p>
+                      <p class="mt-6 text-center text-sm text-gray-600">
+                          Don't have an account? <a href="/sign-up" class="font-medium hover:underline" style="color: #256A46;">Sign up</a>
+                      </p>
+                      <p class="mt-3 text-center text-xs text-gray-400">
+                          Platform operator? <a href="{{ route('admin.login') }}" class="font-medium hover:underline" style="color: #256A46;">Administrator access</a>
+                      </p>
                 </div>
             </div>
             <div class="hidden lg:block h-screen relative overflow-hidden">

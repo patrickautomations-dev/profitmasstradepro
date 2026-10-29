@@ -1,14 +1,17 @@
 <?php
 
+use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardPagesController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('home');
-});
+})->name('home');
 
 Route::get('/offerings', function () {
     return view('offerings');
@@ -68,6 +71,31 @@ Route::post('/sign-up', [AuthController::class, 'signUp'])->name('signup.store')
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:10,1')->name('admin.login.store');
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+
+Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}', [AdminController::class, 'user'])->name('user');
+    Route::post('/users/{user}/kyc/approve', [AdminController::class, 'approveKyc'])->name('kyc.approve');
+    Route::post('/users/{user}/kyc/reject', [AdminController::class, 'rejectKyc'])->name('kyc.reject');
+    Route::post('/users/{user}/adjustments', [AdminController::class, 'storeAdjustment'])->name('adjustments.store');
+    Route::post('/users/{user}/suspend', [AdminController::class, 'suspendUser'])->name('users.suspend');
+    Route::post('/users/{user}/unsuspend', [AdminController::class, 'unsuspendUser'])->name('users.unsuspend');
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+    Route::get('/trades', [AdminController::class, 'trades'])->name('trades');
+    Route::get('/stocks', [AdminController::class, 'stocks'])->name('stocks');
+    Route::get('/options', [AdminController::class, 'options'])->name('options');
+    Route::get('/deposits', [AdminController::class, 'deposits'])->name('deposits');
+    Route::post('/deposits/{deposit}/approve', [AdminController::class, 'approveDeposit'])->name('deposits.approve');
+    Route::post('/deposits/{deposit}/reject', [AdminController::class, 'rejectDeposit'])->name('deposits.reject');
+    Route::get('/withdrawals', [AdminController::class, 'withdrawals'])->name('withdrawals');
+    Route::post('/withdrawals/{withdrawal}/approve', [AdminController::class, 'approveWithdrawal'])->name('withdrawals.approve');
+    Route::post('/withdrawals/{withdrawal}/reject', [AdminController::class, 'rejectWithdrawal'])->name('withdrawals.reject');
+});
+
 Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');
 Route::post('/onboarding/trade', [OnboardingController::class, 'saveTrade'])->name('onboarding.trade');
 Route::post('/onboarding/amount', [OnboardingController::class, 'saveAmount'])->name('onboarding.amount');
@@ -81,6 +109,9 @@ Route::get('/withdraw', [DashboardPagesController::class, 'withdraw'])->name('wi
 Route::post('/withdraw', [DashboardPagesController::class, 'storeWithdrawal'])->name('withdraw.store');
 Route::get('/buy-crypto', [DashboardPagesController::class, 'buyCrypto'])->name('buy-crypto');
 Route::get('/stock-trading', [DashboardPagesController::class, 'stockTrading'])->name('stock-trading');
+Route::get('/stock-trading/quotes', [DashboardPagesController::class, 'stockQuotes'])->name('stock.quotes');
+Route::post('/stock-trading', [DashboardPagesController::class, 'storeStockTrade'])->name('stock.trade');
+Route::post('/stock-trading/close', [DashboardPagesController::class, 'closeStockPosition'])->name('stock.close');
 Route::get('/trade', [DashboardPagesController::class, 'trade'])->name('trade');
 Route::post('/trade', [DashboardPagesController::class, 'storeTrade'])->name('trade.store');
 Route::post('/trade/close', [DashboardPagesController::class, 'closeTradePosition'])->name('trade.close');
@@ -96,7 +127,6 @@ Route::get('/earnings-history', [DashboardPagesController::class, 'transactions'
 Route::get('/kyc/status', [DashboardPagesController::class, 'kycStatus'])->name('kyc.status');
 Route::get('/kyc/form', [DashboardPagesController::class, 'kycForm'])->name('kyc.form');
 Route::post('/kyc/submit', [DashboardPagesController::class, 'submitKyc'])->name('kyc.submit');
-Route::post('/kyc/approve', [DashboardPagesController::class, 'approveKyc'])->name('kyc.approve');
 
 Route::get('/profile', [DashboardPagesController::class, 'profile'])->name('profile');
 Route::put('/profile', [DashboardPagesController::class, 'updateProfile'])->name('profile.update');

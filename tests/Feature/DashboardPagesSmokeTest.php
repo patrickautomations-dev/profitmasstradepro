@@ -2,7 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\AccountAdjustment;
+use App\Models\Deposit;
+use App\Models\OptionOrder;
+use App\Models\OptionPosition;
+use App\Models\StockOrder;
+use App\Models\StockPosition;
+use App\Models\Trade;
+use App\Models\TradingPosition;
 use App\Models\User;
+use App\Models\Withdrawal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -24,6 +33,7 @@ class DashboardPagesSmokeTest extends TestCase
             'country' => 'United States',
             'password' => 'secret123',
             'kyc_status' => 'verified',
+            'trading_balance' => 100000,
         ]);
     }
 
@@ -75,8 +85,8 @@ class DashboardPagesSmokeTest extends TestCase
             ->post('/deposit', ['method' => 'ETH', 'amount' => 5000])
             ->assertRedirect('/deposits-history')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance === 105000.0)
-            ->assertSessionHas('orbitx_deposits', fn (array $deposits) => $deposits[0]['status'] === 'Credited');
+            ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance === 100000.0)
+            ->assertSessionHas('orbitx_deposits', fn (array $deposits) => $deposits[0]['status'] === 'Pending');
 
         $this->withSession($this->userSession())
             ->post('/withdraw', [
@@ -88,6 +98,24 @@ class DashboardPagesSmokeTest extends TestCase
             ->assertRedirect('/withdrawals-history')
             ->assertSessionHas('status')
             ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance === 98500.0);
+
+        $this->assertDatabaseHas('deposits', [
+            'user_id' => $this->user->id,
+            'method' => 'ETH',
+            'amount' => 5000,
+            'status' => 'Pending',
+        ]);
+
+        $this->assertDatabaseHas('withdrawals', [
+            'user_id' => $this->user->id,
+            'method' => 'Bitcoin',
+            'wallet_address' => 'bc1qtestaddress',
+            'amount' => 1500,
+            'status' => 'Pending',
+        ]);
+
+        $this->assertSame(1, Deposit::count());
+        $this->assertSame(1, Withdrawal::count());
     }
 
     public function test_trade_orders_are_stored(): void
@@ -116,6 +144,22 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/trade')
             ->assertSessionHas('status');
+
+        $this->assertSame(2, Trade::where('user_id', $this->user->id)->where('action', 'open')->count());
+        $this->assertDatabaseHas('trades', [
+            'user_id' => $this->user->id,
+            'symbol' => 'ETH',
+            'market' => 'spot',
+            'side' => 'buy',
+            'amount' => 0.5,
+        ]);
+        $this->assertDatabaseHas('trades', [
+            'user_id' => $this->user->id,
+            'symbol' => 'BTC',
+            'market' => 'futures',
+            'side' => 'sell',
+            'leverage' => 5,
+        ]);
     }
 
     public function test_option_orders_are_stored(): void
@@ -140,12 +184,155 @@ class DashboardPagesSmokeTest extends TestCase
                     && $orders[0]['quantity'] === 2
                     && (float) $orders[0]['cost'] === 1250.0
                     && $orders[0]['status'] === 'Filled';
-            })
-            ->assertSessionHas('orbitx_option_positions', fn (array $positions) => count($positions) === 1);
+            });
+
+        $this->assertDatabaseHas('option_positions', [
+            'user_id' => $this->user->id,
+            'underlying' => 'AAPL',
+            'type' => 'call',
+            'quantity' => 2,
+        ]);
+
+        $this->assertDatabaseHas('option_orders', [
+            'user_id' => $this->user->id,
+            'underlying' => 'AAPL',
+            'type' => 'call',
+            'action' => 'open',
+            'quantity' => 2,
+            'cost' => 1250,
+            'status' => 'Filled',
+        ]);
+
+        $this->assertSame(1, OptionOrder::count());
+    }
+
+    public function test_stock_orders_are_stored_and_positions_can_be_closed(): void
+    {
+        $this->withSession($this->userSession())
+            ->post('/stock-trading', [
+                'symbol' => 'AAPL',
+                'side' => 'buy',
+                'type' => 'market',
+                'quantity' => 2,
+            ])
+            ->assertRedirect('/stock-trading')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('stock_orders', [
+            'user_id' => $this->user->id,
+            'symbol' => 'AAPL',
+            'side' => 'buy',
+            'action' => 'open',
+            'type' => 'market',
+            'quantity' => 2,
+            'price' => 231.65,
+            'notional' => 463.30,
+            'fee' => 0.28,
+            'status' => 'Filled',
+        ]);
+
+        $position = StockPosition::where('user_id', $this->user->id)->firstOrFail();
+
+        $this->assertSame(2.0, (float) $position->quantity);
+        $this->assertSame(231.65, (float) $position->entry_price);
+        $this->assertSame(99536.42, (float) $this->user->fresh()->trading_balance);
+
+        $this->withSession($this->userSession())
+            ->get('/stock-trading')
+            ->assertOk()
+            ->assertSee('Stock positions')
+            ->assertSee('AAPL');
+
+        $this->withSession(session()->all())
+            ->post('/stock-trading/close', [
+                'position_id' => $position->position_id,
+                'quantity' => 1,
+            ])
+            ->assertRedirect('/stock-trading')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('stock_orders', [
+            'user_id' => $this->user->id,
+            'symbol' => 'AAPL',
+            'side' => 'sell',
+            'action' => 'close',
+            'quantity' => 1,
+            'realized_pnl' => -0.28,
+            'status' => 'Closed',
+        ]);
+
+        $this->assertDatabaseHas('stock_positions', [
+            'user_id' => $this->user->id,
+            'position_id' => $position->position_id,
+            'quantity' => 1,
+        ]);
+    }
+
+    public function test_stock_orders_require_sufficient_funds_and_shares(): void
+    {
+        $this->user->update(['trading_balance' => 100]);
+
+        $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
+            ->post('/stock-trading', [
+                'symbol' => 'AAPL',
+                'side' => 'buy',
+                'type' => 'market',
+                'quantity' => 1,
+            ])
+            ->assertRedirect('/stock-trading')
+            ->assertSessionHas('error');
+
+        $this->assertSame(0, StockOrder::count());
+        $this->assertSame(0, StockPosition::count());
+        $this->assertSame(100.0, (float) $this->user->fresh()->trading_balance);
+
+        $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
+            ->post('/stock-trading', [
+                'symbol' => 'AAPL',
+                'side' => 'sell',
+                'type' => 'market',
+                'quantity' => 1,
+            ])
+            ->assertRedirect('/stock-trading')
+            ->assertSessionHas('error');
+
+        $this->assertSame(0, StockOrder::count());
+    }
+
+    public function test_stock_limit_orders_use_the_limit_price(): void
+    {
+        $this->withSession($this->userSession())
+            ->post('/stock-trading', [
+                'symbol' => 'MSFT',
+                'side' => 'buy',
+                'type' => 'limit',
+                'quantity' => 1,
+                'limit_price' => 400,
+            ])
+            ->assertRedirect('/stock-trading')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('stock_orders', [
+            'user_id' => $this->user->id,
+            'symbol' => 'MSFT',
+            'type' => 'limit',
+            'quantity' => 1,
+            'price' => 400,
+            'notional' => 400,
+            'fee' => 0.24,
+        ]);
+
+        $this->assertDatabaseHas('stock_positions', [
+            'user_id' => $this->user->id,
+            'symbol' => 'MSFT',
+            'entry_price' => 400,
+        ]);
     }
 
     public function test_trade_requires_sufficient_balance(): void
     {
+        $this->user->update(['trading_balance' => 100]);
+
         $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
             ->post('/trade', [
                 'symbol' => 'BTC',
@@ -163,6 +350,8 @@ class DashboardPagesSmokeTest extends TestCase
 
     public function test_option_order_requires_sufficient_balance(): void
     {
+        $this->user->update(['trading_balance' => 100]);
+
         $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
             ->post('/options', [
                 'underlying' => 'AAPL',
@@ -193,17 +382,29 @@ class DashboardPagesSmokeTest extends TestCase
             ->assertRedirect('/trade')
             ->assertSessionHas('status');
 
-        $position = session('orbitx_positions')[0];
+        $position = TradingPosition::where('user_id', $this->user->id)->firstOrFail();
 
         $this->withSession(session()->all())
             ->post('/trade/close', [
-                'position_id' => $position['id'],
+                'position_id' => $position->position_id,
                 'exit_price' => 3300,
             ])
             ->assertRedirect('/trade')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_positions', fn (array $positions) => count($positions) === 0)
             ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance > 100000);
+
+        $this->assertDatabaseMissing('trading_positions', [
+            'user_id' => $this->user->id,
+            'position_id' => $position->position_id,
+        ]);
+
+        $this->assertDatabaseHas('trades', [
+            'user_id' => $this->user->id,
+            'symbol' => 'ETH',
+            'action' => 'close',
+            'position_id' => $position->position_id,
+            'status' => 'Closed',
+        ]);
     }
 
     public function test_closing_an_option_credits_realized_profit_and_returns_premium(): void
@@ -220,17 +421,112 @@ class DashboardPagesSmokeTest extends TestCase
             ->assertRedirect('/options')
             ->assertSessionHas('status');
 
-        $position = session('orbitx_option_positions')[0];
+        $position = OptionPosition::where('user_id', $this->user->id)->firstOrFail();
 
         $this->withSession(session()->all())
             ->post('/options/close', [
-                'position_id' => $position['id'],
+                'position_id' => $position->position_id,
                 'mark' => 6,
             ])
             ->assertRedirect('/options')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_option_positions', fn (array $positions) => count($positions) === 0)
             ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance > 100000);
+
+        $this->assertDatabaseMissing('option_positions', [
+            'user_id' => $this->user->id,
+            'position_id' => $position->position_id,
+        ]);
+
+        $this->assertDatabaseHas('option_orders', [
+            'user_id' => $this->user->id,
+            'underlying' => 'AAPL',
+            'action' => 'close',
+            'position_id' => $position->position_id,
+            'status' => 'Filled',
+        ]);
+    }
+
+    public function test_open_trades_and_options_survive_logout_and_sign_in(): void
+    {
+        $this->withSession($this->userSession())
+            ->post('/trade', [
+                'symbol' => 'ETH',
+                'market' => 'spot',
+                'side' => 'buy',
+                'type' => 'market',
+                'amount' => 0.5,
+                'reference_price' => 3500,
+            ])
+            ->assertRedirect('/trade');
+
+        $this->withSession($this->userSession())
+            ->post('/options', [
+                'underlying' => 'AAPL',
+                'type' => 'call',
+                'strike' => 230,
+                'expiry' => now()->next('Friday')->format('Y-m-d'),
+                'premium' => 5,
+                'quantity' => 1,
+            ])
+            ->assertRedirect('/options');
+
+        $this->post('/logout')->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('trading_positions', [
+            'user_id' => $this->user->id,
+            'symbol' => 'ETH',
+            'market' => 'spot',
+        ]);
+
+        $this->assertDatabaseHas('option_positions', [
+            'user_id' => $this->user->id,
+            'underlying' => 'AAPL',
+            'type' => 'call',
+        ]);
+
+        $this->post('/sign-in', [
+            'email' => $this->user->email,
+            'password' => 'secret123',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->get('/trade')
+            ->assertOk()
+            ->assertSee('ETH')
+            ->assertSee('0.5');
+
+        $this->get('/options')
+            ->assertOk()
+            ->assertSee('AAPL');
+    }
+
+    public function test_existing_open_trades_are_restored_into_persisted_positions(): void
+    {
+        Trade::create([
+            'user_id' => $this->user->id,
+            'symbol' => 'SOL',
+            'market' => 'spot',
+            'side' => 'buy',
+            'action' => 'open',
+            'type' => 'market',
+            'amount' => 10,
+            'price' => 150,
+            'leverage' => 1,
+            'fee' => 0.9,
+            'margin' => 1500,
+            'position_id' => 'crypto_legacysol',
+            'status' => 'Filled',
+        ]);
+
+        $this->withSession($this->userSession())
+            ->get('/trade')
+            ->assertOk();
+
+        $this->assertDatabaseHas('trading_positions', [
+            'user_id' => $this->user->id,
+            'position_id' => 'crypto_legacysol',
+            'symbol' => 'SOL',
+            'quantity' => 10,
+        ]);
     }
 
     public function test_restricted_pages_require_verified_kyc(): void
@@ -269,6 +565,89 @@ class DashboardPagesSmokeTest extends TestCase
         $this->withSession($this->userSession())
             ->get('/kyc/form')
             ->assertRedirect(route('kyc.status'));
+    }
+
+    public function test_earnings_history_shows_realized_profit_and_loss(): void
+    {
+        Trade::create([
+            'user_id' => $this->user->id,
+            'symbol' => 'BTC',
+            'market' => 'spot',
+            'side' => 'sell',
+            'action' => 'close',
+            'type' => 'market',
+            'amount' => 0.1,
+            'price' => 71000,
+            'leverage' => 1,
+            'fee' => 0,
+            'realized_pnl' => 350,
+            'status' => 'Closed',
+        ]);
+
+        OptionOrder::create([
+            'user_id' => $this->user->id,
+            'underlying' => 'AAPL',
+            'side' => 'sell',
+            'type' => 'call',
+            'action' => 'close',
+            'strike' => 230,
+            'expiry' => now()->addWeek(),
+            'premium' => 4,
+            'quantity' => 1,
+            'multiplier' => 100,
+            'cost' => 400,
+            'fee' => 0,
+            'total' => 400,
+            'realized_pnl' => -125.5,
+            'status' => 'Filled',
+        ]);
+
+        AccountAdjustment::create([
+            'user_id' => $this->user->id,
+            'type' => 'loss',
+            'amount' => 50,
+            'balance_before' => 100000,
+            'balance_after' => 99950,
+            'realized_before' => 0,
+            'realized_after' => -50,
+        ]);
+
+        AccountAdjustment::create([
+            'user_id' => $this->user->id,
+            'type' => 'profit',
+            'amount' => 75,
+            'balance_before' => 99950,
+            'balance_after' => 100025,
+            'realized_before' => -50,
+            'realized_after' => 25,
+        ]);
+
+        AccountAdjustment::create([
+            'user_id' => $this->user->id,
+            'type' => 'reverse_profit',
+            'amount' => 20,
+            'balance_before' => 100025,
+            'balance_after' => 100005,
+            'realized_before' => 25,
+            'realized_after' => 5,
+        ]);
+
+        $this->withSession($this->userSession())
+            ->get('/earnings-history')
+            ->assertOk()
+            ->assertSee('BTC spot position closed')
+            ->assertSee('AAPL $230.00 CALL option closed')
+            ->assertSee('Encountered a loss')
+            ->assertSee('Made profit')
+            ->assertSee('Profit reversal')
+            ->assertDontSee('Administrator')
+            ->assertSee('+$350.00')
+            ->assertSee('-$125.50')
+            ->assertSee('-$50.00')
+            ->assertSee('+$75.00')
+            ->assertSee('-$20.00')
+            ->assertSee('Profit')
+            ->assertSee('Loss');
     }
 
     public function test_kyc_submission_marks_the_account_as_pending(): void

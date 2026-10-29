@@ -16,4 +16,36 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_marketing_pages_include_social_preview_metadata_and_favicon(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('property="og:image"', false)
+            ->assertSee('images/orbitx-share.png', false)
+            ->assertSee('property="og:title"', false)
+            ->assertSee('favicon.ico', false);
+    }
+
+    public function test_the_homepage_navbar_shows_a_signed_in_user_menu(): void
+    {
+        $this->withSession([
+            'orbitx_user' => [
+                'name' => 'Jane Doe',
+                'email' => 'jane@example.com',
+            ],
+        ])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Signed in')
+            ->assertSee('Jane')
+            ->assertSee('Log out');
+    }
+
+    public function test_unknown_routes_render_the_dedicated_404_page(): void
+    {
+        $this->get('/this-page-does-not-exist')
+            ->assertNotFound()
+            ->assertSee('This page drifted out of orbit.');
+    }
 }

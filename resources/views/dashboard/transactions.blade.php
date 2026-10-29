@@ -59,7 +59,7 @@
                                     <th class="px-5 py-3 font-semibold">Source</th>
                                 @endif
                                 <th class="px-5 py-3 font-semibold">Amount</th>
-                                <th class="px-5 py-3 font-semibold">Status</th>
+                                <th class="px-5 py-3 font-semibold">{{ $tab === 'earnings' ? 'Result' : 'Status' }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -77,13 +77,24 @@
                                     @else
                                         <td class="px-5 py-4 font-medium text-gray-900">{{ $row['source'] ?? '-' }}</td>
                                     @endif
-                                    <td class="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">${{ number_format((float) ($row['amount'] ?? 0), 2) }}</td>
+                                    @php
+                                        $earningReversal = ($row['status'] ?? null) === 'Profit reversal';
+                                    @endphp
+                                    <td class="whitespace-nowrap px-5 py-4 font-semibold {{ $tab === 'earnings' && ! $earningReversal && (float) ($row['amount'] ?? 0) < 0 ? 'text-red-600' : ($tab === 'earnings' && (float) ($row['amount'] ?? 0) > 0 ? 'text-emerald-600' : 'text-gray-900') }}">
+                                        @if ($tab === 'earnings')
+                                            {{ (float) ($row['amount'] ?? 0) >= 0 ? '+' : '-' }}${{ number_format(abs((float) ($row['amount'] ?? 0)), 2) }}
+                                        @else
+                                            ${{ number_format((float) ($row['amount'] ?? 0), 2) }}
+                                        @endif
+                                    </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         @php
                                             $status = $row['status'] ?? 'Pending';
-                                            $statusComplete = in_array($status, ['Credited', 'Filled', 'Completed'], true);
+                                            $statusComplete = in_array($status, ['Approved', 'Credited', 'Filled', 'Completed', 'Profit'], true);
+                                            $statusFailed = in_array($status, ['Rejected', 'Failed', 'Cancelled', 'Loss'], true);
+                                            $statusNeutral = in_array($status, ['Break-even', 'Profit reversal'], true);
                                         @endphp
-                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $status }}</span>
+                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusComplete ? 'bg-emerald-50 text-emerald-700' : ($statusFailed ? 'bg-red-50 text-red-600' : ($statusNeutral ? 'bg-gray-100 text-gray-600' : 'bg-amber-50 text-amber-700')) }}">{{ $status }}</span>
                                     </td>
                                 </tr>
                             @endforeach

@@ -1,11 +1,36 @@
+@php
+    $navUser = session('orbitx_user');
+    $navName = trim($navUser['name'] ?? 'Investor');
+    $navFirstName = explode(' ', $navName)[0] ?: 'Investor';
+    $navInitials = collect(explode(' ', $navName))->filter()->take(2)->map(fn ($part) => strtoupper(substr($part, 0, 1)))->implode('');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>OrbitX - Direct Access To Crypto Market Investing</title>
-    <meta name="description" content="From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.">
-    <link rel="icon" href="{{ asset('images/logoipsum-custom-logo.svg') }}" type="image/svg+xml">
+    <title>@yield('title', 'OrbitX - Direct Access To Crypto Market Investing')</title>
+    <meta name="description" content="@yield('meta_description', 'From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.')">
+    <meta name="theme-color" content="#256A46">
+
+    @include('partials.favicon')
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="OrbitX">
+    <meta property="og:title" content="@yield('og_title', 'OrbitX - Direct Access To Crypto Market Investing')">
+    <meta property="og:description" content="@yield('og_description', 'From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/orbitx-share.png') }}">
+    <meta property="og:image:secure_url" content="{{ asset('images/orbitx-share.png') }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="OrbitX - Direct access to crypto market investing">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('og_title', 'OrbitX - Direct Access To Crypto Market Investing')">
+    <meta name="twitter:description" content="@yield('og_description', 'From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.')">
+    <meta name="twitter:image" content="{{ asset('images/orbitx-share.png') }}">
+
     <link rel="stylesheet" href="{{ asset('css/clash-display.css') }}">
     <link rel="stylesheet" href="{{ asset('css/switzer.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,6 +87,36 @@
                 opacity: 1;
             }
         }
+        .user-menu-panel {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.97);
+            transform-origin: top right;
+            pointer-events: none;
+            transition:
+                opacity 180ms ease,
+                transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 180ms ease;
+            will-change: opacity, transform;
+        }
+        .user-menu-panel.is-open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .user-menu-chevron {
+            transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .user-menu-chevron.is-open {
+            transform: rotate(180deg);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .user-menu-panel,
+            .user-menu-chevron {
+                transition-duration: 1ms;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#f1edeb] text-[#1a1a1a] antialiased">
@@ -89,8 +144,71 @@
                     </div>
                 </div>
                 <div class="hidden lg:flex items-center space-x-6">
-                    <a href="/sign-in" class="text-gray-900 hover:opacity-70 text-sm font-medium transition-opacity">Log In</a>
-                    <a href="/sign-up" class="px-6 py-2.5 rounded-lg text-sm font-medium transition-colors text-white" style="background-color: #256A46;">Get Started</a>
+                    @if ($navUser)
+                        <div class="relative" id="userMenu">
+                            <button type="button" id="userMenuButton" aria-haspopup="true" aria-expanded="false" class="group flex items-center gap-3 rounded-full border border-gray-900/10 bg-white/55 py-1.5 pl-1.5 pr-3 shadow-sm backdrop-blur transition-all duration-200 hover:border-[#256A46]/25 hover:bg-white/80 hover:shadow-md">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#256A46] text-xs font-bold tracking-wide text-white shadow-inner">
+                                    {{ $navInitials ?: 'OX' }}
+                                </span>
+                                <span class="flex flex-col items-start text-left leading-tight">
+                                    <span class="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#256A46]">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-[#256A46]"></span>
+                                        Signed in
+                                    </span>
+                                    <span class="max-w-[110px] truncate text-sm font-semibold text-gray-900">{{ $navFirstName }}</span>
+                                </span>
+                                <svg id="userMenuChevron" class="user-menu-chevron h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+
+                            <div id="userMenuPanel" class="user-menu-panel absolute right-0 top-full mt-3 w-72 origin-top-right rounded-2xl border border-gray-900/10 bg-[#fbfaf8] p-2 shadow-[0_24px_60px_rgba(20,45,32,0.18)]">
+                                <div class="flex items-center gap-3 rounded-xl bg-white px-3 py-3">
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#256A46] text-xs font-bold text-white">{{ $navInitials ?: 'OX' }}</span>
+                                    <span class="min-w-0">
+                                        <span class="block truncate text-sm font-semibold text-gray-900">{{ $navName }}</span>
+                                        <span class="block truncate text-xs text-gray-500">{{ $navUser['email'] ?? '' }}</span>
+                                    </span>
+                                    <span class="ml-auto flex items-center gap-1 rounded-full bg-[#256A46]/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-[#256A46]">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-[#256A46]"></span>
+                                        Online
+                                    </span>
+                                </div>
+
+                                <div class="mt-2 space-y-1">
+                                    <a href="/dashboard" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-[#256A46]/10 hover:text-[#1f583b]">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5M9 21v-6h6v6"/></svg>
+                                        Dashboard
+                                    </a>
+                                    <a href="/trade" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-[#256A46]/10 hover:text-[#1f583b]">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19V9m6 10V5m6 14v-7m4 7V3"/></svg>
+                                        Trading terminal
+                                    </a>
+                                    <a href="/deposits-history" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-[#256A46]/10 hover:text-[#1f583b]">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10"/></svg>
+                                        Transactions
+                                    </a>
+                                    <a href="/profile" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-[#256A46]/10 hover:text-[#1f583b]">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 1116 0"/></svg>
+                                        Profile settings
+                                    </a>
+                                </div>
+
+                                <div class="my-1.5 h-px bg-gray-900/10"></div>
+
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition-all duration-150 hover:bg-red-50">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17l5-5-5-5M20 12H9M12 4H5v16h7"/></svg>
+                                        Log out
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @else
+                        <a href="/sign-in" class="text-gray-900 hover:opacity-70 text-sm font-medium transition-opacity">Log In</a>
+                        <a href="/sign-up" class="px-6 py-2.5 rounded-lg text-sm font-medium transition-colors text-white" style="background-color: #256A46;">Get Started</a>
+                    @endif
                 </div>
                 <button id="mobileMenuBtn" class="lg:hidden p-2">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -122,8 +240,34 @@
                 <a href="/resources" class="block text-gray-900 text-base font-medium py-2">Learn</a>
                 <a href="/about" class="block text-gray-900 text-base font-medium py-2">About</a>
                 <hr class="border-gray-300/50 my-6">
-                <a href="/sign-in" class="block text-gray-900 text-base font-medium py-2">Log In</a>
-                <a href="/sign-up" class="block w-full text-center bg-gray-900 text-white px-6 py-3 rounded-lg text-base font-medium hover:bg-gray-800">Get Started</a>
+                @if ($navUser)
+                    <div class="rounded-2xl border border-gray-900/10 bg-white/60 p-4">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-[#256A46] text-sm font-bold text-white">{{ $navInitials ?: 'OX' }}</span>
+                            <span class="min-w-0">
+                                <span class="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#256A46]">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-[#256A46]"></span>
+                                    Signed in
+                                </span>
+                                <span class="block truncate text-sm font-semibold text-gray-900">{{ $navName }}</span>
+                                <span class="block truncate text-[11px] text-gray-500">{{ $navUser['email'] ?? '' }}</span>
+                            </span>
+                        </div>
+                        <div class="mt-4 space-y-1">
+                            <a href="/dashboard" class="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[#256A46]/10 hover:text-[#1f583b]">Dashboard</a>
+                            <a href="/trade" class="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[#256A46]/10 hover:text-[#1f583b]">Trading terminal</a>
+                            <a href="/deposits-history" class="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[#256A46]/10 hover:text-[#1f583b]">Transactions</a>
+                            <a href="/profile" class="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[#256A46]/10 hover:text-[#1f583b]">Profile settings</a>
+                        </div>
+                        <form method="POST" action="{{ route('logout') }}" class="mt-3">
+                            @csrf
+                            <button type="submit" class="block w-full rounded-lg bg-red-50 px-3 py-2.5 text-left text-sm font-semibold text-red-600 transition hover:bg-red-100">Log out</button>
+                        </form>
+                    </div>
+                @else
+                    <a href="/sign-in" class="block text-gray-900 text-base font-medium py-2">Log In</a>
+                    <a href="/sign-up" class="block w-full text-center bg-gray-900 text-white px-6 py-3 rounded-lg text-base font-medium hover:bg-gray-800">Get Started</a>
+                @endif
             </nav>
         </div>
     </div>
@@ -208,6 +352,35 @@
 
         mobileSidebarOverlay?.addEventListener('click', closeSidebar);
         mobileSidebarClose?.addEventListener('click', closeSidebar);
+
+        const userMenu = document.getElementById('userMenu');
+        const userMenuButton = document.getElementById('userMenuButton');
+        const userMenuPanel = document.getElementById('userMenuPanel');
+        const userMenuChevron = document.getElementById('userMenuChevron');
+
+        const setUserMenu = (open) => {
+            if (!userMenuButton || !userMenuPanel) return;
+            userMenuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+            userMenuPanel.classList.toggle('is-open', open);
+            userMenuChevron?.classList.toggle('is-open', open);
+        };
+
+        userMenuButton?.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setUserMenu(!userMenuPanel.classList.contains('is-open'));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (userMenu && !userMenu.contains(event.target)) {
+                setUserMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                setUserMenu(false);
+            }
+        });
     </script>
 </body>
 </html>

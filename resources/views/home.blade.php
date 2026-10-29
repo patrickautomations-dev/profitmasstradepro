@@ -63,17 +63,23 @@
 
 
 <!-- Goals Section -->
-<section class="py-24 relative" style="background-image: url('/images/invest-bg.jpg'); background-size: cover; background-position: center;">
-    <div class="absolute inset-0 bg-black/40"></div>
-    <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
-        <div class="max-w-4xl">
-            <h2 class="text-4xl md:text-5xl font-semibold text-white mb-6 leading-tight tracking-tight">
+<section class="relative overflow-hidden py-28 md:py-32" style="background-image: url('{{ asset('images/goals-bg.jpg') }}'); background-size: cover; background-position: center;">
+    <div class="absolute inset-0 bg-gradient-to-r from-[#04130c]/85 via-[#04130c]/55 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#04130c]/35 via-transparent to-transparent"></div>
+    <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-12">
+        <div class="max-w-3xl">
+            <h2 class="mb-6 text-4xl font-semibold leading-tight tracking-tight text-white md:text-5xl">
                 Investing that fits your goals.
             </h2>
-            <p class="text-lg md:text-xl text-white/90 leading-relaxed mb-6">
+            <p class="mb-8 max-w-2xl text-lg leading-relaxed text-white/90 md:text-xl">
                 Build a portfolio tailored to your financial goals, with options for generating yield, growing wealth, diversifying, and investing for the future of finance.
             </p>
-            <a href="/invest" class="text-white font-medium underline hover:no-underline">Is OrbitX for you?</a>
+            <a href="/invest" class="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition duration-200 hover:border-white/40 hover:bg-white/20">
+                Is OrbitX for you?
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5l5 5-5 5"></path>
+                </svg>
+            </a>
         </div>
     </div>
 </section>

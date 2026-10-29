@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly ActivityLogger $activities) {}
+
     public function signIn(Request $request)
     {
         $data = $request->validate([
@@ -23,6 +26,12 @@ class AuthController extends Controller
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records.',
+            ]);
+        }
+
+        if ($user->suspended_at) {
+            throw ValidationException::withMessages([
+                'email' => 'This account has been suspended. Please contact support.',
             ]);
         }
 
@@ -41,12 +50,17 @@ class AuthController extends Controller
             'orbitx_wallet_balance',
             'orbitx_positions',
             'orbitx_option_positions',
+            'orbitx_positions_restored',
+            'orbitx_option_positions_restored',
             'orbitx_realized_pnl',
             'orbitx_trades',
             'orbitx_option_orders',
+            'orbitx_admin',
         ]);
 
         $request->session()->put('onboarding.completed', true);
+
+        $this->activities->log($user, 'auth.login', 'Signed in to the dashboard');
 
         return redirect()->route('dashboard');
     }
@@ -81,12 +95,16 @@ class AuthController extends Controller
 
         $name = trim($data['first_name'].' '.$data['last_name']);
 
-        User::create([
+        $user = User::create([
             'name' => $name,
             'email' => $data['email'],
             'phone' => $phone,
             'country' => $data['country'],
             'password' => $data['password'],
+        ]);
+
+        $this->activities->log($user, 'account.create', 'Created an OrbitX account', [
+            'country' => $data['country'],
         ]);
 
         $request->session()->put('orbitx_user', [
@@ -107,9 +125,12 @@ class AuthController extends Controller
             'orbitx_wallet_balance',
             'orbitx_positions',
             'orbitx_option_positions',
+            'orbitx_positions_restored',
+            'orbitx_option_positions_restored',
             'orbitx_realized_pnl',
             'orbitx_trades',
             'orbitx_option_orders',
+            'orbitx_admin',
         ]);
 
         return redirect()->route('onboarding');
@@ -117,6 +138,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = User::where('email', session('orbitx_user.email'))->first();
+
+        $this->activities->log($user, 'auth.logout', 'Signed out of the dashboard');
+
         $request->session()->flush();
 
         return redirect()->route('login');

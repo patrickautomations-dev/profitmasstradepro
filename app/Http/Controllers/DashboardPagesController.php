@@ -2,16 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountAdjustment;
+use App\Models\Deposit;
+use App\Models\OptionOrder;
+use App\Models\StockOrder;
+use App\Models\Trade;
 use App\Models\User;
+use App\Models\Withdrawal;
+use App\Services\ActivityLogger;
+use App\Services\StockMarket;
 use App\Services\TradingWallet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class DashboardPagesController extends Controller
 {
-    public function __construct(private readonly TradingWallet $wallet) {}
+    public function __construct(
+        private readonly TradingWallet $wallet,
+        private readonly StockMarket $stocks,
+        private readonly ActivityLogger $activities,
+    ) {}
 
     public function deposit()
     {
@@ -40,20 +53,36 @@ class DashboardPagesController extends Controller
         ]);
 
         $amount = (float) $data['amount'];
-        $this->wallet->credit($amount);
+        $user = $this->currentUser();
+
+        if ($user) {
+            $deposit = Deposit::create([
+                'user_id' => $user->id,
+                'method' => $data['method'],
+                'amount' => $amount,
+                'status' => 'Pending',
+            ]);
+
+            $this->activities->log($user, 'deposit.request', 'Requested a $'.number_format($amount, 2).' '.$data['method'].' deposit', [
+                'deposit_id' => $deposit->id,
+                'amount' => $amount,
+                'method' => $data['method'],
+                'status' => 'Pending',
+            ]);
+        }
 
         $deposits = $request->session()->get('orbitx_deposits', []);
         array_unshift($deposits, [
             'date' => now()->format('Y-m-d H:i:s'),
             'method' => $data['method'],
             'amount' => $amount,
-            'status' => 'Credited',
+            'status' => 'Pending',
         ]);
         $request->session()->put('orbitx_deposits', $deposits);
 
         return redirect()
             ->route('transactions.deposits')
-            ->with('status', 'Deposit of $'.number_format($amount, 2).' credited. Your available balance is now $'.number_format($this->wallet->balance(), 2).'.');
+            ->with('status', 'Deposit request submitted. $'.number_format($amount, 2).' is pending administrator approval.');
     }
 
     public function withdraw()
@@ -96,11 +125,31 @@ class DashboardPagesController extends Controller
 
         if (! $this->wallet->has($amount)) {
             return redirect()
-                ->route('withdraw')
+                ->route('withdraw.show')
                 ->with('error', 'Insufficient funds. Your available balance is $'.number_format($this->wallet->balance(), 2).'.');
         }
 
         $this->wallet->debit($amount);
+
+        $user = $this->currentUser();
+
+        if ($user) {
+            $withdrawal = Withdrawal::create([
+                'user_id' => $user->id,
+                'method' => $data['method'],
+                'wallet_address' => $data['wallet_address'],
+                'network' => $data['network'],
+                'amount' => $amount,
+                'status' => 'Pending',
+            ]);
+
+            $this->activities->log($user, 'withdrawal.request', 'Requested a $'.number_format($amount, 2).' '.$data['method'].' withdrawal', [
+                'withdrawal_id' => $withdrawal->id,
+                'amount' => $amount,
+                'method' => $data['method'],
+                'status' => 'Pending',
+            ]);
+        }
 
         $withdrawals = $request->session()->get('orbitx_withdrawals', []);
         array_unshift($withdrawals, [
@@ -143,9 +192,239 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        return view('dashboard.stock-trading', [
-            'user' => session('orbitx_user'),
+          $markets = $this->stocks->markets();
+          $quotes = collect($markets)->keyBy('symbol');
+          $positions = $this->wallet->stockPositions();
+          $holdings = $this->stockHoldings($positions, $quotes);
+          $member = $this->currentUser();
+          $realizedStockPnl = $member
+              ? (float) $member->stockOrders()->whereNotNull('realized_pnl')->sum('realized_pnl')
+              : 0.0;
+
+          return view('dashboard.stock-trading', [
+              'user' => session('orbitx_user'),
+              'available' => $this->wallet->balance(),
+              'realizedPnl' => round($realizedStockPnl, 2),
+            'markets' => $markets,
+            'holdings' => $holdings,
+            'orders' => $this->stockOrders(),
+            'portfolioValue' => round(collect($holdings)->sum('market_value'), 2),
+            'investedValue' => round(collect($holdings)->sum('cost_basis'), 2),
+            'unrealizedPnl' => round(collect($holdings)->sum('unrealized_pnl'), 2),
+            'marketOpen' => $this->stocks->isMarketOpen(),
         ]);
+    }
+
+    public function stockQuotes()
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        return response()->json([
+            'quotes' => $this->stocks->quotes(),
+            'as_of' => now()->toIso8601String(),
+        ]);
+    }
+
+    public function storeStockTrade(Request $request)
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        if ($response = $this->requireVerifiedKyc('trade stocks')) {
+            return $response;
+        }
+
+        $data = $request->validate([
+            'symbol' => ['required', 'string', Rule::in($this->stocks->symbols())],
+            'side' => ['required', 'string', 'in:buy,sell'],
+            'type' => ['required', 'string', 'in:market,limit'],
+            'quantity' => ['required', 'numeric', 'gt:0', 'max:1000000'],
+            'limit_price' => ['nullable', 'required_if:type,limit', 'numeric', 'gt:0'],
+        ]);
+
+        $symbol = strtoupper($data['symbol']);
+        $market = $this->stocks->find($symbol);
+
+        if (! $market) {
+            return redirect()
+                ->route('stock-trading')
+                ->with('error', 'That stock is not available for trading.');
+        }
+
+        $quantity = (float) $data['quantity'];
+        $price = $data['type'] === 'limit'
+            ? (float) $data['limit_price']
+            : (float) $market['price'];
+        $notional = round($quantity * $price, 2);
+        $fee = round($notional * 0.0006, 2);
+        $user = $this->currentUser();
+
+        if ($data['side'] === 'sell') {
+            $holdings = $this->wallet->openStockQuantity($symbol);
+
+            if ($holdings + 0.00000001 < $quantity) {
+                return redirect()
+                    ->route('stock-trading')
+                    ->with('error', 'You do not have enough '.$symbol.' shares to sell. Available: '.rtrim(rtrim(number_format($holdings, 8, '.', ''), '0'), '.').'.');
+            }
+
+            $result = $this->wallet->closeStockBySymbol($symbol, $quantity, $price);
+
+            if ($user) {
+                $order = StockOrder::create([
+                    'user_id' => $user->id,
+                    'symbol' => $symbol,
+                    'side' => 'sell',
+                    'action' => 'close',
+                    'type' => $data['type'],
+                    'quantity' => $quantity,
+                    'price' => $price,
+                    'notional' => $notional,
+                    'fee' => $fee,
+                    'realized_pnl' => $result['realized'],
+                    'position_id' => null,
+                    'status' => 'Filled',
+                ]);
+
+                $this->activities->log($user, 'stock.sell', 'Sold '.$quantity.' '.$symbol.' shares', [
+                    'stock_order_id' => $order->id,
+                    'symbol' => $symbol,
+                    'quantity' => $quantity,
+                    'price' => $price,
+                    'realized_pnl' => $result['realized'],
+                ]);
+            }
+
+            return redirect()
+                ->route('stock-trading')
+                ->with('status', 'Sold '.$quantity.' '.$symbol.' at $'.number_format($price, 2).'. Realized P&L $'.number_format($result['realized'], 2).'. Available balance $'.number_format($this->wallet->balance(), 2).'.');
+        }
+
+        $required = round($notional + $fee, 2);
+
+        if (! $this->wallet->has($required)) {
+            return redirect()
+                ->route('stock-trading')
+                ->with('error', 'Insufficient funds. This order requires $'.number_format($required, 2).' but your available balance is $'.number_format($this->wallet->balance(), 2).'.');
+        }
+
+        $this->wallet->debit($required);
+
+        $position = $this->wallet->openStockPosition([
+            'symbol' => $symbol,
+            'quantity' => $quantity,
+            'entry_price' => $price,
+            'fee' => $fee,
+        ]);
+
+        if ($user) {
+            $order = StockOrder::create([
+                'user_id' => $user->id,
+                'symbol' => $symbol,
+                'side' => 'buy',
+                'action' => 'open',
+                'type' => $data['type'],
+                'quantity' => $quantity,
+                'price' => $price,
+                'notional' => $notional,
+                'fee' => $fee,
+                'realized_pnl' => null,
+                'position_id' => $position['id'],
+                'status' => 'Filled',
+            ]);
+
+            $this->activities->log($user, 'stock.buy', 'Bought '.$quantity.' '.$symbol.' shares', [
+                'stock_order_id' => $order->id,
+                'symbol' => $symbol,
+                'quantity' => $quantity,
+                'price' => $price,
+                'notional' => $notional,
+                'position_id' => $position['id'],
+            ]);
+        }
+
+        return redirect()
+            ->route('stock-trading')
+            ->with('status', 'Bought '.$quantity.' '.$symbol.' at $'.number_format($price, 2).'. Total $'.number_format($required, 2).'. Available balance $'.number_format($this->wallet->balance(), 2).'.');
+    }
+
+    public function closeStockPosition(Request $request)
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        if ($response = $this->requireVerifiedKyc('close stock positions')) {
+            return $response;
+        }
+
+        $data = $request->validate([
+            'position_id' => ['required', 'string', 'max:50'],
+            'quantity' => ['nullable', 'numeric', 'gt:0'],
+        ]);
+
+        $position = collect($this->wallet->stockPositions())
+            ->firstWhere('id', $data['position_id']);
+
+        if (! $position) {
+            return redirect()
+                ->route('stock-trading')
+                ->with('error', 'That stock position is no longer open.');
+        }
+
+        $price = $this->stocks->price($position['symbol']);
+
+        if (! $price) {
+            return redirect()
+                ->route('stock-trading')
+                ->with('error', 'A current market price is unavailable for this stock.');
+        }
+
+        $result = $this->wallet->closeStockPosition(
+            $data['position_id'],
+            $price,
+            isset($data['quantity']) ? (float) $data['quantity'] : null,
+        );
+
+        if (! $result) {
+            return redirect()
+                ->route('stock-trading')
+                ->with('error', 'That stock position is no longer open.');
+        }
+
+        $user = $this->currentUser();
+
+        if ($user) {
+            StockOrder::create([
+                'user_id' => $user->id,
+                'symbol' => $result['position']['symbol'],
+                'side' => 'sell',
+                'action' => 'close',
+                'type' => 'market',
+                'quantity' => $result['quantity'],
+                'price' => $price,
+                'notional' => round($result['quantity'] * $price, 2),
+                'fee' => round($result['quantity'] * $price * 0.0006, 2),
+                'realized_pnl' => $result['realized'],
+                'position_id' => $result['position']['id'],
+                'status' => 'Closed',
+            ]);
+
+            $this->activities->log($user, 'stock.close', 'Closed a '.$result['position']['symbol'].' stock position', [
+                'symbol' => $result['position']['symbol'],
+                'quantity' => $result['quantity'],
+                'exit_price' => $price,
+                'realized_pnl' => $result['realized'],
+                'position_id' => $result['position']['id'],
+            ]);
+        }
+
+        return redirect()
+            ->route('stock-trading')
+            ->with('status', 'Stock position closed. Realized P&L $'.number_format($result['realized'], 2).'. Available balance $'.number_format($this->wallet->balance(), 2).'.');
     }
 
     public function trade()
@@ -165,7 +444,7 @@ class DashboardPagesController extends Controller
             'available' => $this->wallet->balance(),
             'realizedPnl' => $this->wallet->realizedPnl(),
             'positions' => $this->wallet->positions(),
-            'orders' => session('orbitx_trades', []),
+            'orders' => $this->tradeOrders(),
         ]);
     }
 
@@ -205,6 +484,7 @@ class DashboardPagesController extends Controller
         $notional = $amount * $price;
         $fee = round($notional * 0.0006, 2);
         $isSpotSell = $data['market'] === 'spot' && $data['side'] === 'sell';
+        $user = $this->currentUser();
 
         if ($isSpotSell) {
             $holdings = $this->wallet->openQuantity($data['symbol'], 'spot');
@@ -216,6 +496,33 @@ class DashboardPagesController extends Controller
             }
 
             $result = $this->wallet->closeCryptoBySymbol($data['symbol'], 'spot', $amount, $price);
+
+            if ($user) {
+                $trade = Trade::create([
+                    'user_id' => $user->id,
+                    'symbol' => $data['symbol'],
+                    'market' => $data['market'],
+                    'side' => $data['side'],
+                    'action' => 'close',
+                    'type' => $data['type'],
+                    'amount' => $amount,
+                    'price' => $price,
+                    'leverage' => 1,
+                    'fee' => $fee,
+                    'margin' => null,
+                    'realized_pnl' => $result['realized'],
+                    'position_id' => null,
+                    'status' => 'Filled',
+                ]);
+
+                $this->activities->log($user, 'trade.close', 'Sold '.$amount.' '.$data['symbol'].' on the spot market', [
+                    'trade_id' => $trade->id,
+                    'symbol' => $data['symbol'],
+                    'quantity' => $amount,
+                    'price' => $price,
+                    'realized_pnl' => $result['realized'],
+                ]);
+            }
 
             $trades = $request->session()->get('orbitx_trades', []);
             array_unshift($trades, [
@@ -263,6 +570,37 @@ class DashboardPagesController extends Controller
             'margin' => $margin,
             'fee' => $fee,
         ]);
+
+        if ($user) {
+            $trade = Trade::create([
+                'user_id' => $user->id,
+                'symbol' => $data['symbol'],
+                'market' => $data['market'],
+                'side' => $data['side'],
+                'action' => 'open',
+                'type' => $data['type'],
+                'amount' => $amount,
+                'price' => $price,
+                'leverage' => $leverage,
+                'fee' => $fee,
+                'margin' => $margin,
+                'realized_pnl' => null,
+                'position_id' => $position['id'],
+                'status' => 'Filled',
+            ]);
+
+            $this->activities->log($user, 'trade.open', 'Opened a '.$direction.' '.$data['symbol'].' '.$data['market'].' position', [
+                'trade_id' => $trade->id,
+                'symbol' => $data['symbol'],
+                'side' => $data['side'],
+                'market' => $data['market'],
+                'quantity' => $amount,
+                'price' => $price,
+                'leverage' => $leverage,
+                'margin' => $margin,
+                'position_id' => $position['id'],
+            ]);
+        }
 
         $trades = $request->session()->get('orbitx_trades', []);
         array_unshift($trades, [
@@ -316,6 +654,37 @@ class DashboardPagesController extends Controller
             return redirect()
                 ->route('trade')
                 ->with('error', 'That position is no longer open.');
+        }
+
+        $user = $this->currentUser();
+        $position = $result['position'];
+
+        if ($user) {
+            $trade = Trade::create([
+                'user_id' => $user->id,
+                'symbol' => $position['symbol'],
+                'market' => $position['market'],
+                'side' => $position['direction'] === 'long' ? 'sell' : 'buy',
+                'action' => 'close',
+                'type' => 'market',
+                'amount' => $result['quantity'],
+                'price' => $result['exit_price'],
+                'leverage' => $position['leverage'],
+                'fee' => 0,
+                'margin' => null,
+                'realized_pnl' => $result['realized'],
+                'position_id' => $position['id'],
+                'status' => 'Closed',
+            ]);
+
+            $this->activities->log($user, 'trade.close', 'Closed a '.$position['symbol'].' '.$position['market'].' position', [
+                'trade_id' => $trade->id,
+                'symbol' => $position['symbol'],
+                'quantity' => $result['quantity'],
+                'exit_price' => $result['exit_price'],
+                'realized_pnl' => $result['realized'],
+                'position_id' => $position['id'],
+            ]);
         }
 
         return redirect()
@@ -389,6 +758,40 @@ class DashboardPagesController extends Controller
             'fee' => $fee,
         ]);
 
+        $user = $this->currentUser();
+
+        if ($user) {
+            $order = OptionOrder::create([
+                'user_id' => $user->id,
+                'underlying' => $data['underlying'],
+                'side' => 'buy',
+                'type' => $data['type'],
+                'action' => 'open',
+                'strike' => $data['strike'],
+                'expiry' => $data['expiry'],
+                'premium' => $data['premium'],
+                'quantity' => $data['quantity'],
+                'multiplier' => $multiplier,
+                'cost' => $cost,
+                'fee' => $fee,
+                'total' => $required,
+                'realized_pnl' => null,
+                'position_id' => $position['id'],
+                'status' => 'Filled',
+            ]);
+
+            $this->activities->log($user, 'option.open', 'Bought '.$data['quantity'].' '.$data['underlying'].' '.strtoupper($data['type']).' option contracts', [
+                'option_order_id' => $order->id,
+                'underlying' => $data['underlying'],
+                'type' => $data['type'],
+                'strike' => (float) $data['strike'],
+                'expiry' => $data['expiry'],
+                'quantity' => (int) $data['quantity'],
+                'total' => $required,
+                'position_id' => $position['id'],
+            ]);
+        }
+
         $orders = $request->session()->get('orbitx_option_orders', []);
         array_unshift($orders, [
             'date' => now()->format('Y-m-d H:i:s'),
@@ -445,6 +848,40 @@ class DashboardPagesController extends Controller
 
         $position = $result['position'];
         $proceeds = $result['payout'];
+        $closeFee = round(max(0.65 * $result['quantity'], (float) $result['mark'] * (int) $position['multiplier'] * (int) $result['quantity'] * 0.0006), 2);
+        $user = $this->currentUser();
+
+        if ($user) {
+            $order = OptionOrder::create([
+                'user_id' => $user->id,
+                'underlying' => $position['underlying'],
+                'side' => 'sell',
+                'type' => $position['type'],
+                'action' => 'close',
+                'strike' => $position['strike'],
+                'expiry' => $position['expiry'],
+                'premium' => $result['mark'],
+                'quantity' => $result['quantity'],
+                'multiplier' => $position['multiplier'],
+                'cost' => round((float) $result['mark'] * (int) $position['multiplier'] * (int) $result['quantity'], 2),
+                'fee' => $closeFee,
+                'total' => $proceeds,
+                'realized_pnl' => $result['realized'],
+                'position_id' => $position['id'],
+                'status' => 'Filled',
+            ]);
+
+            $this->activities->log($user, 'option.close', 'Closed '.$result['quantity'].' '.$position['underlying'].' '.strtoupper($position['type']).' option contracts', [
+                'option_order_id' => $order->id,
+                'underlying' => $position['underlying'],
+                'type' => $position['type'],
+                'quantity' => (int) $result['quantity'],
+                'mark' => $result['mark'],
+                'realized_pnl' => $result['realized'],
+                'position_id' => $position['id'],
+            ]);
+        }
+
         $orders = $request->session()->get('orbitx_option_orders', []);
         array_unshift($orders, [
             'date' => now()->format('Y-m-d H:i:s'),
@@ -477,14 +914,112 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
+        $user = $this->currentUser();
+
+        $deposits = $user
+            ? $user->deposits()->latest()->get()->map(fn (Deposit $deposit) => [
+                'date' => $deposit->created_at->format('Y-m-d H:i:s'),
+                'method' => $deposit->method,
+                'amount' => (float) $deposit->amount,
+                'status' => $deposit->status,
+            ])->all()
+            : session('orbitx_deposits', []);
+
+        $withdrawals = $user
+            ? $user->withdrawals()->latest()->get()->map(fn (Withdrawal $withdrawal) => [
+                'date' => $withdrawal->created_at->format('Y-m-d H:i:s'),
+                'method' => $withdrawal->method,
+                'wallet' => $withdrawal->wallet_address,
+                'network' => $withdrawal->network,
+                'amount' => (float) $withdrawal->amount,
+                'status' => $withdrawal->status,
+            ])->all()
+            : session('orbitx_withdrawals', []);
+
         return view('dashboard.transactions', [
             'user' => session('orbitx_user'),
             'tab' => $request->route('tab', 'deposits'),
-            'deposits' => session('orbitx_deposits', []),
-            'withdrawals' => session('orbitx_withdrawals', []),
+            'deposits' => $deposits,
+            'withdrawals' => $withdrawals,
             'investments' => session('orbitx_investments', []),
-            'earnings' => session('orbitx_earnings', []),
+            'earnings' => $this->earningsFor($user),
         ]);
+    }
+
+    private function earningsFor(?User $user): array
+    {
+        if (! $user) {
+            return session('orbitx_earnings', []);
+        }
+
+        $trades = $user->trades()
+            ->whereNotNull('realized_pnl')
+            ->latest()
+            ->get()
+            ->map(fn (Trade $trade) => [
+                'date' => $trade->created_at->format('Y-m-d H:i:s'),
+                'source' => $trade->symbol.' '.$trade->market.' position closed',
+                'amount' => (float) $trade->realized_pnl,
+                'status' => $this->earningStatus((float) $trade->realized_pnl),
+                'sort_at' => $trade->created_at,
+            ]);
+
+        $options = $user->optionOrders()
+            ->whereNotNull('realized_pnl')
+            ->latest()
+            ->get()
+            ->map(fn (OptionOrder $order) => [
+                'date' => $order->created_at->format('Y-m-d H:i:s'),
+                'source' => $order->underlying.' $'.number_format((float) $order->strike, 2).' '.strtoupper($order->type).' option closed',
+                'amount' => (float) $order->realized_pnl,
+                'status' => $this->earningStatus((float) $order->realized_pnl),
+                'sort_at' => $order->created_at,
+            ]);
+
+        $adjustments = $user->accountAdjustments()
+            ->whereIn('type', ['profit', 'loss', 'reverse_profit'])
+            ->latest()
+            ->get()
+            ->map(function (AccountAdjustment $adjustment) {
+                $amount = in_array($adjustment->type, ['loss', 'reverse_profit'], true)
+                    ? -(float) $adjustment->amount
+                    : (float) $adjustment->amount;
+
+                return [
+                    'date' => $adjustment->created_at->format('Y-m-d H:i:s'),
+                    'source' => match ($adjustment->type) {
+                        'profit' => 'Made profit',
+                        'loss' => 'Encountered a loss',
+                        default => 'Profit reversal',
+                    },
+                    'amount' => $amount,
+                    'status' => $adjustment->type === 'reverse_profit'
+                        ? 'Profit reversal'
+                        : $this->earningStatus($amount),
+                    'sort_at' => $adjustment->created_at,
+                ];
+            });
+
+        return $trades
+            ->concat($options)
+            ->concat($adjustments)
+            ->sortByDesc('sort_at')
+            ->values()
+            ->map(function (array $earning) {
+                unset($earning['sort_at']);
+
+                return $earning;
+            })
+            ->all();
+    }
+
+    private function earningStatus(float $amount): string
+    {
+        return match (true) {
+            $amount > 0 => 'Profit',
+            $amount < 0 => 'Loss',
+            default => 'Break-even',
+        };
     }
 
     public function kycStatus()
@@ -578,6 +1113,10 @@ class DashboardPagesController extends Controller
             ]);
 
             $this->syncKycSession($user->refresh());
+
+            $this->activities->log($user, 'kyc.submit', 'Submitted KYC documents for review', [
+                'document_type' => $data['document_type'],
+            ]);
         } else {
             $request->session()->put('orbitx_kyc', [
                 ...$details,
@@ -590,34 +1129,6 @@ class DashboardPagesController extends Controller
         return redirect()
             ->route('kyc.status')
             ->with('status', 'Your KYC documents were submitted for review.');
-    }
-
-    public function approveKyc(Request $request)
-    {
-        if ($response = $this->guard()) {
-            return $response;
-        }
-
-        abort_unless(app()->environment('local'), 404);
-
-        $user = $this->currentUser();
-
-        if (! $user || $user->kyc_status !== 'pending') {
-            return redirect()
-                ->route('kyc.status')
-                ->with('error', 'Submit your KYC documents before requesting approval.');
-        }
-
-        $user->update([
-            'kyc_status' => 'verified',
-            'kyc_approved_at' => now(),
-        ]);
-
-        $this->syncKycSession($user->refresh());
-
-        return redirect()
-            ->route('kyc.status')
-            ->with('status', 'KYC approved. Trading, investing, and withdrawals are now unlocked.');
     }
 
     public function profile()
@@ -651,7 +1162,13 @@ class DashboardPagesController extends Controller
 
         $request->session()->put('orbitx_user', $user);
 
-        User::where('email', $user['email'])->update([
+        $record = User::where('email', $user['email'])->first();
+        $record?->update([
+            'name' => $data['name'],
+            'country' => $data['country'],
+        ]);
+
+        $this->activities->log($record, 'profile.update', 'Updated their profile details', [
             'name' => $data['name'],
             'country' => $data['country'],
         ]);
@@ -690,6 +1207,8 @@ class DashboardPagesController extends Controller
         $record->update([
             'password' => $data['password'],
         ]);
+
+        $this->activities->log($record, 'password.update', 'Changed their account password');
 
         return redirect()
             ->route('profile')
@@ -736,6 +1255,89 @@ class DashboardPagesController extends Controller
         return $email ? User::where('email', $email)->first() : null;
     }
 
+    private function stockHoldings(array $positions, Collection $quotes): array
+    {
+        return collect($positions)
+            ->map(function (array $position) use ($quotes) {
+                $quote = $quotes->get($position['symbol']);
+                $price = (float) ($quote['price'] ?? $position['entry_price']);
+                $quantity = (float) $position['quantity'];
+                $costBasis = round($quantity * (float) $position['entry_price'], 2);
+                $marketValue = round($quantity * $price, 2);
+                $unrealized = round($marketValue - $costBasis, 2);
+
+                return [
+                    ...$position,
+                    'name' => $quote['name'] ?? $position['symbol'],
+                    'exchange' => $quote['exchange'] ?? 'NASDAQ',
+                    'color' => $quote['color'] ?? '#256A46',
+                    'price' => $price,
+                    'change' => (float) ($quote['change'] ?? 0),
+                    'change_percent' => (float) ($quote['change_percent'] ?? 0),
+                    'cost_basis' => $costBasis,
+                    'market_value' => $marketValue,
+                    'unrealized_pnl' => $unrealized,
+                    'unrealized_percent' => $costBasis > 0 ? round(($unrealized / $costBasis) * 100, 2) : 0.0,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    private function stockOrders(): array
+    {
+        $user = $this->currentUser();
+
+        if (! $user) {
+            return [];
+        }
+
+        return $user->stockOrders()
+            ->latest()
+            ->limit(50)
+            ->get()
+            ->map(fn (StockOrder $order) => [
+                'id' => $order->id,
+                'date' => $order->created_at->format('Y-m-d H:i:s'),
+                'symbol' => $order->symbol,
+                'side' => $order->side,
+                'action' => $order->action,
+                'type' => $order->type,
+                'quantity' => (float) $order->quantity,
+                'price' => (float) $order->price,
+                'notional' => (float) $order->notional,
+                'fee' => (float) $order->fee,
+                'realized_pnl' => $order->realized_pnl !== null ? (float) $order->realized_pnl : null,
+                'status' => $order->status,
+            ])
+            ->all();
+    }
+
+    private function tradeOrders(): array
+    {
+        $user = $this->currentUser();
+
+        if (! $user) {
+            return session('orbitx_trades', []);
+        }
+
+        return $user->trades()
+            ->latest()
+            ->limit(50)
+            ->get()
+            ->map(fn (Trade $trade) => [
+                'date' => $trade->created_at->format('Y-m-d H:i:s'),
+                'symbol' => $trade->symbol,
+                'side' => $trade->side,
+                'market' => $trade->market,
+                'type' => $trade->type,
+                'amount' => (float) $trade->amount,
+                'price' => (float) $trade->price,
+                'status' => $trade->status,
+            ])
+            ->all();
+    }
+
     private function kycFor(?User $user): array
     {
         if (! $user) {
@@ -775,10 +1377,38 @@ class DashboardPagesController extends Controller
 
         $user = $this->currentUser();
 
+        if (! $user) {
+            session()->forget(['orbitx_user', 'orbitx_kyc', 'onboarding.completed']);
+
+            return redirect()
+                ->route('login')
+                ->with('error', 'Your account is no longer available. Please sign in again.');
+        }
+
+        if ($user->suspended_at) {
+            session()->forget(['orbitx_user', 'orbitx_kyc', 'onboarding.completed']);
+
+            return redirect()
+                ->route('login')
+                ->with('error', 'Your account has been suspended. Please contact support.');
+        }
+
         if ($user) {
             $this->syncKycSession($user);
+            $this->celebrateKycIfNeeded($user);
         }
 
         return null;
+    }
+
+    private function celebrateKycIfNeeded(User $user): void
+    {
+        if ($user->kyc_status !== 'verified' || $user->kyc_celebrated_at) {
+            return;
+        }
+
+        $user->forceFill(['kyc_celebrated_at' => now()])->save();
+
+        session()->flash('kyc_approved_confetti', true);
     }
 }

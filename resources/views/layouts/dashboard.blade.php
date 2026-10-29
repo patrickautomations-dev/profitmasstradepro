@@ -8,6 +8,9 @@
     $activeNav = 'bg-white/10 text-white';
     $idleNav = 'text-white/60 hover:bg-white/10 hover:text-white';
     $kycStatus = session('orbitx_kyc.status', 'not_submitted');
+    $headerWallet = app(\App\Services\TradingWallet::class);
+    $headerAvailable = $headerWallet->balance();
+    $headerRealized = $headerWallet->realizedPnl();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -15,7 +18,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard - OrbitX')</title>
-    <link rel="icon" href="{{ asset('images/logoipsum-custom-logo.svg') }}" type="image/svg+xml">
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -183,11 +186,11 @@
                                     <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
                                         <div>
                                             <p class="text-gray-500">Available</p>
-                                            <p class="mt-0.5 font-semibold text-gray-900">$0.00 USD</p>
+                                            <p class="mt-0.5 font-semibold text-gray-900">${{ number_format($headerAvailable, 2) }} USD</p>
                                         </div>
                                         <div>
                                             <p class="text-gray-500">Total Profits</p>
-                                            <p class="mt-0.5 font-semibold text-gray-900">$0.00 USD</p>
+                                            <p class="mt-0.5 font-semibold {{ $headerRealized >= 0 ? 'text-gray-900' : 'text-red-600' }}">{{ $headerRealized >= 0 ? '' : '-' }}${{ number_format(abs($headerRealized), 2) }} USD</p>
                                         </div>
                                     </div>
                                 </div>
@@ -295,6 +298,7 @@
         });
     </script>
     @include('partials.orbitx-toasts')
+    @include('partials.kyc-confetti')
     @stack('scripts')
 </body>
 </html>

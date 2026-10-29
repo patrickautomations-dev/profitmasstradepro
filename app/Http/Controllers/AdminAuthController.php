@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+class AdminAuthController extends Controller
+{
+    public function showLogin(Request $request)
+    {
+        if ($request->session()->has('orbitx_user')) {
+            $request->session()->forget('orbitx_admin');
+
+            return view('admin.login', [
+                'error' => 'Sign out of your member account before signing in as an administrator.',
+                'firstAdmin' => $this->firstAdminSetupPending(),
+            ]);
+        }
+
+        if ($this->adminFromSession()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('admin.login', ['firstAdmin' => $this->firstAdminSetupPending()]);
+    }
+
+    public function login(Request $request)
+    {
+        if ($request->session()->has('orbitx_user')) {
+            throw ValidationException::withMessages([
+                'email' => 'Sign out of your member account before signing in as an administrator.',
+            ]);
+        }
+
+        $credentials = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $admin = $this->resolveAdministrator(
+            strtolower($credentials['email']),
+            $credentials['password'],
+        );
+
+        if (! $admin) {
+            throw ValidationException::withMessages([
+                'email' => 'These administrator credentials do not match our records.',
+            ]);
+        }
+
+        $request->session()->regenerate();
+        $request->session()->put('orbitx_admin', [
+            'id' => $admin->id,
+            'name' => $admin->name,
+            'email' => $admin->email,
+        ]);
+
+        return redirect()->intended(route('admin.dashboard'));
+    }
+
+    public function logout(Request $request)
+    {
+        $request->session()->forget('orbitx_admin');
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('admin.login')
+            ->with('status', 'Administrator session ended.');
+    }
+
+    private function resolveAdministrator(string $email, string $password): ?User
+    {
+        $admin = User::where('email', $email)->where('is_admin', true)->first();
+
+        if ($admin) {
+            return Hash::check($password, $admin->password) ? $admin : null;
+        }
+
+        $candidate = User::where('email', $email)->first();
+
+        if (! $candidate || ! Hash::check($password, $candidate->password)) {
+            return null;
+        }
+
+        DB::transaction(function () use ($candidate) {
+            if (! User::where('is_admin', true)->lockForUpdate()->exists()) {
+                $candidate->forceFill(['is_admin' => true])->save();
+            }
+        });
+
+        return User::whereKey($candidate->id)->where('is_admin', true)->first();
+    }
+
+    private function adminFromSession(): ?User
+    {
+        $adminId = session('orbitx_admin.id');
+
+        return $adminId
+            ? User::whereKey($adminId)->where('is_admin', true)->first()
+            : null;
+    }
+
+    private function firstAdminSetupPending(): bool
+    {
+        return ! User::where('is_admin', true)->exists();
+    }
+}

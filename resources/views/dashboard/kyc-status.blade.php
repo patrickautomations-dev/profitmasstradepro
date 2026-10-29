@@ -135,26 +135,6 @@
             @endif
         </div>
 
-        @if ($status === 'pending' && app()->environment('local'))
-            <div class="rounded-xl border border-dashed border-[#256A46]/40 bg-[#256A46]/5 p-5">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex items-start gap-3">
-                        <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white text-[#256A46]"><i data-lucide="wrench" class="h-5 w-5"></i></span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-900">Local demo approval</p>
-                            <p class="mt-1 text-xs leading-relaxed text-gray-600">Approve this submission to test the trading, investing, and withdrawal restrictions.</p>
-                        </div>
-                    </div>
-                    <form action="{{ route('kyc.approve') }}" method="POST" class="flex-shrink-0">
-                        @csrf
-                        <button type="submit" class="w-full rounded-lg bg-[#256A46] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d5738] sm:w-auto">
-                            Approve KYC
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @endif
-
         <div class="grid gap-4 md:grid-cols-3">
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="file-text" class="h-5 w-5"></i></span>
