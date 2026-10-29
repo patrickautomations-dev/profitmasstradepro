@@ -15,7 +15,7 @@
                 <p class="text-base leading-[21px] md:text-xl md:leading-7 text-white/90 max-w-3xl">
                     Trade CFDs on a wide range of instruments, including popular FX pairs, Futures, Indices, Metals, Energies and Shares. Experience the global markets at your fingertips.
                 </p>
-                <a href="/sign-up" class="inline-block px-8 py-3.5 rounded-lg text-base font-medium transition-colors text-white" style="background-color: #256A46;">
+                <a href="/sign-up" class="inline-block px-8 py-3.5 rounded-lg text-base font-medium transition-colors text-#256A46 bg-white">
                     Get Started
                 </a>
             </div>
