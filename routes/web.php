@@ -81,6 +81,12 @@ Route::get('/withdraw', [DashboardPagesController::class, 'withdraw'])->name('wi
 Route::post('/withdraw', [DashboardPagesController::class, 'storeWithdrawal'])->name('withdraw.store');
 Route::get('/buy-crypto', [DashboardPagesController::class, 'buyCrypto'])->name('buy-crypto');
 Route::get('/stock-trading', [DashboardPagesController::class, 'stockTrading'])->name('stock-trading');
+Route::get('/trade', [DashboardPagesController::class, 'trade'])->name('trade');
+Route::post('/trade', [DashboardPagesController::class, 'storeTrade'])->name('trade.store');
+Route::post('/trade/close', [DashboardPagesController::class, 'closeTradePosition'])->name('trade.close');
+Route::get('/options', [DashboardPagesController::class, 'options'])->name('options');
+Route::post('/options', [DashboardPagesController::class, 'storeOptionOrder'])->name('options.store');
+Route::post('/options/close', [DashboardPagesController::class, 'closeOptionPosition'])->name('options.close');
 
 Route::get('/deposits-history', [DashboardPagesController::class, 'transactions'])->defaults('tab', 'deposits')->name('transactions.deposits');
 Route::get('/withdrawals-history', [DashboardPagesController::class, 'transactions'])->defaults('tab', 'withdrawals')->name('transactions.withdrawals');

@@ -38,6 +38,12 @@ class AuthController extends Controller
         $request->session()->forget([
             'onboarding.trade_type',
             'onboarding.amount',
+            'orbitx_wallet_balance',
+            'orbitx_positions',
+            'orbitx_option_positions',
+            'orbitx_realized_pnl',
+            'orbitx_trades',
+            'orbitx_option_orders',
         ]);
 
         $request->session()->put('onboarding.completed', true);
@@ -98,6 +104,12 @@ class AuthController extends Controller
             'onboarding.trade_type',
             'onboarding.amount',
             'onboarding.completed',
+            'orbitx_wallet_balance',
+            'orbitx_positions',
+            'orbitx_option_positions',
+            'orbitx_realized_pnl',
+            'orbitx_trades',
+            'orbitx_option_orders',
         ]);
 
         return redirect()->route('onboarding');

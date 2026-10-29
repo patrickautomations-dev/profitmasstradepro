@@ -95,6 +95,14 @@
                     <i data-lucide="arrow-down-to-line" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Deposit</span>
                 </a>
+                <a href="{{ route('trade') }}" aria-label="Trade" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white">
+                    <i data-lucide="candlestick-chart" class="h-5 w-5"></i>
+                    <span class="sidebar-tooltip" aria-hidden="true">Trade</span>
+                </a>
+                <a href="{{ route('options') }}" aria-label="Options" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white">
+                    <i data-lucide="badge-percent" class="h-5 w-5"></i>
+                    <span class="sidebar-tooltip" aria-hidden="true">Options</span>
+                </a>
                 <a href="{{ route('buy-crypto') }}" aria-label="Buy Crypto" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white">
                     <i data-lucide="bitcoin" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Buy Crypto</span>
@@ -168,11 +176,11 @@
                                     <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
                                         <div>
                                             <p class="text-gray-500">Available</p>
-                                            <p class="mt-0.5 font-semibold text-gray-900">$0.00 USD</p>
+                                            <p class="mt-0.5 font-semibold text-gray-900">${{ number_format((float) $available, 2) }} USD</p>
                                         </div>
                                         <div>
-                                            <p class="text-gray-500">Total Profits</p>
-                                            <p class="mt-0.5 font-semibold text-gray-900">$0.00 USD</p>
+                                            <p class="text-gray-500">Realized Profits</p>
+                                            <p class="mt-0.5 font-semibold {{ $realizedPnl < 0 ? 'text-red-600' : 'text-gray-900' }}">${{ number_format((float) $realizedPnl, 2) }} USD</p>
                                         </div>
                                     </div>
                                 </div>
@@ -223,9 +231,9 @@
                                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="{{ $kycStatus === 'verified' ? 'arrow-up-from-line' : 'lock' }}" class="h-4 w-4"></i></span>
                                 Withdraw
                             </a>
-                            <a href="{{ $kycStatus === 'verified' ? route('stock-trading') : route('kyc.status') }}" class="flex items-center justify-center gap-2 border-r border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50" title="{{ $kycStatus === 'verified' ? 'Start trading' : 'Complete KYC to unlock trading' }}">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="{{ $kycStatus === 'verified' ? 'trending-up' : 'lock' }}" class="h-4 w-4"></i></span>
-                                Invest
+                            <a href="{{ $kycStatus === 'verified' ? route('trade') : route('kyc.status') }}" class="flex items-center justify-center gap-2 border-r border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50" title="{{ $kycStatus === 'verified' ? 'Open trading terminal' : 'Complete KYC to unlock trading' }}">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="{{ $kycStatus === 'verified' ? 'candlestick-chart' : 'lock' }}" class="h-4 w-4"></i></span>
+                                Trade
                             </a>
                             <a href="{{ route('kyc.status') }}" class="flex items-center justify-center gap-2 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="badge-check" class="h-4 w-4"></i></span>
@@ -278,7 +286,8 @@
                             </div>
 
                             <p class="mt-5 text-sm text-white/60">Available USD</p>
-                            <p class="text-3xl font-semibold tracking-tight">$0.00</p>
+                            <p class="text-3xl font-semibold tracking-tight">${{ number_format((float) $available, 2) }}</p>
+                            <p class="mt-1 text-xs text-white/45">{{ $openPositions }} open {{ \Illuminate\Support\Str::plural('position', $openPositions) }}</p>
 
                             <div class="mt-6 grid grid-cols-2 gap-4">
                                 <div>
@@ -359,32 +368,32 @@
                                 <p class="text-xs font-semibold uppercase tracking-wider text-white/55">Balance</p>
                                 <i data-lucide="wallet" class="h-4 w-4 text-white/45"></i>
                             </div>
-                            <p class="mt-3 text-2xl font-semibold tracking-tight">$0.00</p>
+                            <p class="mt-3 text-2xl font-semibold tracking-tight">${{ number_format((float) $available, 2) }}</p>
                             <p class="mt-1 text-xs text-white/55">Available capital</p>
                         </div>
                         <div class="stat-card dash-card p-5">
                             <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold uppercase tracking-wider text-white/55">Profits</p>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-white/55">Realized Profits</p>
                                 <i data-lucide="trending-up" class="h-4 w-4 text-white/45"></i>
                             </div>
-                            <p class="mt-3 text-2xl font-semibold tracking-tight">$0.00</p>
-                            <p class="mt-1 text-xs text-white/55">Total returns</p>
+                            <p class="mt-3 text-2xl font-semibold tracking-tight {{ $realizedPnl < 0 ? 'text-red-300' : '' }}">{{ $realizedPnl < 0 ? '-$' : '$' }}{{ number_format(abs((float) $realizedPnl), 2) }}</p>
+                            <p class="mt-1 text-xs text-white/55">Credited from closed positions</p>
                         </div>
                         <div class="stat-card dash-card p-5">
                             <div class="flex items-center justify-between">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-white/55">Last Deposit</p>
                                 <i data-lucide="arrow-down-to-line" class="h-4 w-4 text-white/45"></i>
                             </div>
-                            <p class="mt-3 text-2xl font-semibold tracking-tight">$0.00</p>
-                            <p class="mt-1 text-xs text-white/55">No deposits yet</p>
+                            <p class="mt-3 text-2xl font-semibold tracking-tight">${{ number_format((float) ($lastDeposit['amount'] ?? 0), 2) }}</p>
+                            <p class="mt-1 text-xs text-white/55">{{ $lastDeposit ? ($lastDeposit['status'] ?? 'Credited').' · '.\Illuminate\Support\Carbon::parse($lastDeposit['date'])->format('M j, H:i') : 'No deposits yet' }}</p>
                         </div>
                         <div class="stat-card dash-card p-5">
                             <div class="flex items-center justify-between">
                                 <p class="text-xs font-semibold uppercase tracking-wider text-white/55">Last Withdrawal</p>
                                 <i data-lucide="arrow-up-from-line" class="h-4 w-4 text-white/45"></i>
                             </div>
-                            <p class="mt-3 text-2xl font-semibold tracking-tight">$0.00</p>
-                            <p class="mt-1 text-xs text-white/55">No withdrawals yet</p>
+                            <p class="mt-3 text-2xl font-semibold tracking-tight">${{ number_format((float) ($lastWithdrawal['amount'] ?? 0), 2) }}</p>
+                            <p class="mt-1 text-xs text-white/55">{{ $lastWithdrawal ? ($lastWithdrawal['status'] ?? 'Pending').' · '.\Illuminate\Support\Carbon::parse($lastWithdrawal['date'])->format('M j, H:i') : 'No withdrawals yet' }}</p>
                         </div>
                     </div>
 
@@ -554,5 +563,6 @@
             });
         });
     </script>
+    @include('partials.orbitx-toasts')
 </body>
 </html>

@@ -82,7 +82,7 @@
         <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div class="mb-6">
                 <h1 class="text-xl font-semibold text-gray-900">Make a Deposit</h1>
-                <p class="mt-1 text-sm text-gray-500">Funds credit to your balance after confirmation</p>
+                    <p class="mt-1 text-sm text-gray-500">Funds are credited to your available balance instantly in this demo</p>
             </div>
 
             <form action="{{ route('deposit.store') }}" method="POST" enctype="multipart/form-data" id="depositForm">

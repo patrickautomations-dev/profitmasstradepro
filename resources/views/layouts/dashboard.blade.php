@@ -103,6 +103,14 @@
                     <i data-lucide="arrow-down-to-line" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Deposit</span>
                 </a>
+                <a href="{{ route('trade') }}" aria-label="Trade" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg transition {{ request()->routeIs('trade.*') ? $activeNav : $idleNav }}">
+                    <i data-lucide="candlestick-chart" class="h-5 w-5"></i>
+                    <span class="sidebar-tooltip" aria-hidden="true">Trade</span>
+                </a>
+                <a href="{{ route('options') }}" aria-label="Options" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg transition {{ request()->routeIs('options.*') ? $activeNav : $idleNav }}">
+                    <i data-lucide="badge-percent" class="h-5 w-5"></i>
+                    <span class="sidebar-tooltip" aria-hidden="true">Options</span>
+                </a>
                 <a href="{{ route('buy-crypto') }}" aria-label="Buy Crypto" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg transition {{ request()->routeIs('buy-crypto') ? $activeNav : $idleNav }}">
                     <i data-lucide="bitcoin" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Buy Crypto</span>
@@ -237,21 +245,6 @@
 
             <main class="p-4 md:p-8">
                 <div class="mx-auto max-w-[1400px] space-y-6">
-                    @if (session('status'))
-                        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
-                            {{ session('status') }}
-                        </div>
-                    @endif
-                    @if (session('error'))
-                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-                            {{ session('error') }}
-                        </div>
-                    @endif
-                    @if ($errors->any())
-                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                            {{ $errors->first() }}
-                        </div>
-                    @endif
                     @yield('content')
                 </div>
             </main>
@@ -301,6 +294,7 @@
 
         });
     </script>
+    @include('partials.orbitx-toasts')
     @stack('scripts')
 </body>
 </html>

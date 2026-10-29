@@ -14,7 +14,7 @@
             <div class="mb-5 flex items-center justify-between gap-4 rounded-xl border border-[#256A46]/15 bg-[#256A46]/5 p-4">
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Available balance</p>
-                    <p class="mt-1 text-2xl font-bold text-gray-900">${{ number_format((float) ($user['balance'] ?? 0), 2) }}</p>
+                    <p class="mt-1 text-2xl font-bold text-gray-900">${{ number_format((float) $available, 2) }}</p>
                 </div>
                 <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#256A46]/10 text-[#256A46]">
                     <i data-lucide="wallet" class="h-5 w-5"></i>
@@ -134,6 +134,8 @@
             const receiveAmount = document.getElementById('receiveAmount');
             const summaryMethod = document.getElementById('summaryMethod');
             const summaryNetwork = document.getElementById('summaryNetwork');
+            const available = {{ (float) $available }};
+            const withdrawForm = document.getElementById('withdrawForm');
 
             const methodLabels = {
                 Bitcoin: 'Bitcoin (BTC)',
@@ -181,6 +183,22 @@
                 summaryNetwork.textContent = network.value;
             });
             amount.addEventListener('input', syncAmounts);
+
+            withdrawForm.addEventListener('submit', function (event) {
+                const value = parseFloat(amount.value) || 0;
+
+                if (value > available + 0.00001) {
+                    event.preventDefault();
+
+                    if (typeof window.orbitxToast === 'function') {
+                        window.orbitxToast({
+                            tone: 'error',
+                            title: 'Insufficient funds',
+                            message: 'Your available balance is $' + available.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '. Reduce the withdrawal amount or deposit more funds.',
+                        });
+                    }
+                }
+            });
 
             syncMethod();
             syncAmounts();

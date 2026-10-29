@@ -79,7 +79,11 @@
                                     @endif
                                     <td class="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">${{ number_format((float) ($row['amount'] ?? 0), 2) }}</td>
                                     <td class="whitespace-nowrap px-5 py-4">
-                                        <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">{{ $row['status'] ?? 'Pending' }}</span>
+                                        @php
+                                            $status = $row['status'] ?? 'Pending';
+                                            $statusComplete = in_array($status, ['Credited', 'Filled', 'Completed'], true);
+                                        @endphp
+                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $status }}</span>
                                     </td>
                                 </tr>
                             @endforeach
