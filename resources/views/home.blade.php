@@ -85,52 +85,52 @@
 </section>
 
 <!-- Asset Classes -->
-<section class="py-24" style="background-color: #256A46;">
+<section class="bg-white py-24">
     <div class="max-w-7xl mx-auto px-6 lg:px-12">
         <div class="mb-16">
-            <h2 class="text-4xl md:text-5xl font-semibold text-white leading-tight tracking-tight">
+            <h2 class="text-4xl md:text-5xl font-semibold text-gray-900 leading-tight tracking-tight">
                 Access a diverse range of investments.
             </h2>
         </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-white/20">
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-gray-200">
             <div class="px-6 lg:px-8 py-8 first:pl-0 last:pr-0">
                 <div class="flex flex-col items-center text-center h-full">
-                    <svg class="w-12 h-12 mb-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-12 h-12 mb-4 text-[#256A46]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                     </svg>
-                    <h3 class="text-xl font-semibold text-white mb-3">Crypto Funds</h3>
-                    <p class="text-white/90 mb-6 leading-relaxed text-sm">Funds managed by leading digital asset managers focused on long-term growth.</p>
-                    <a href="/offerings" class="text-white font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Crypto Funds</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed text-sm">Funds managed by leading digital asset managers focused on long-term growth.</p>
+                    <a href="/offerings" class="text-[#256A46] font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
                 </div>
             </div>
             <div class="px-6 lg:px-8 py-8 first:pl-0 last:pr-0">
                 <div class="flex flex-col items-center text-center h-full">
-                    <svg class="w-12 h-12 mb-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-12 h-12 mb-4 text-[#256A46]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    <h3 class="text-xl font-semibold text-white mb-3">DeFi & Yield</h3>
-                    <p class="text-white/90 mb-6 leading-relaxed text-sm">Opportunities in decentralized finance protocols designed for sustainable yield generation.</p>
-                    <a href="/offerings" class="text-white font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">DeFi & Yield</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed text-sm">Opportunities in decentralized finance protocols designed for sustainable yield generation.</p>
+                    <a href="/offerings" class="text-[#256A46] font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
                 </div>
             </div>
             <div class="px-6 lg:px-8 py-8 first:pl-0 last:pr-0">
                 <div class="flex flex-col items-center text-center h-full">
-                    <svg class="w-12 h-12 mb-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-12 h-12 mb-4 text-[#256A46]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                     </svg>
-                    <h3 class="text-xl font-semibold text-white mb-3">Blockchain Infra</h3>
-                    <p class="text-white/90 mb-6 leading-relaxed text-sm">Invest in the infrastructure powering Web3, scaling solutions, and digital asset ecosystems.</p>
-                    <a href="/offerings" class="text-white font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Blockchain Infra</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed text-sm">Invest in the infrastructure powering Web3, scaling solutions, and digital asset ecosystems.</p>
+                    <a href="/offerings" class="text-[#256A46] font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
                 </div>
             </div>
             <div class="px-6 lg:px-8 py-8 first:pl-0 last:pr-0">
                 <div class="flex flex-col items-center text-center h-full">
-                    <svg class="w-12 h-12 mb-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-12 h-12 mb-4 text-[#256A46]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
                     </svg>
-                    <h3 class="text-xl font-semibold text-white mb-3">Web3 Ventures</h3>
-                    <p class="text-white/90 mb-6 leading-relaxed text-sm">Early-stage investments in transformative blockchain and decentralized technology companies.</p>
-                    <a href="/offerings" class="text-white font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Web3 Ventures</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed text-sm">Early-stage investments in transformative blockchain and decentralized technology companies.</p>
+                    <a href="/offerings" class="text-[#256A46] font-medium underline hover:no-underline text-sm mt-auto">Explore Investments</a>
                 </div>
             </div>
         </div>
