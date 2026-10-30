@@ -4,6 +4,7 @@
 @section('breadcrumb', 'Stock Trading')
 
 @php
+    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
     $selectedSymbol = strtoupper((string) request('s', $markets[0]['symbol'] ?? 'AAPL'));
     $selected = collect($markets)->firstWhere('symbol', $selectedSymbol) ?? ($markets[0] ?? null);
     $selectedSymbol = $selected['symbol'] ?? 'AAPL';
@@ -117,6 +118,8 @@
                 </span>
             </div>
         </div>
+
+        @include('partials.kyc-trade-notice')
 
         <div class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-800">
             <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600"></i>
@@ -256,7 +259,7 @@
                             <form action="{{ route('stock.close') }}" method="POST" onsubmit="return confirm('Close this {{ $holding['symbol'] }} position at the market price?');">
                                 @csrf
                                 <input type="hidden" name="position_id" value="{{ $holding['id'] }}">
-                                <button type="submit" class="rounded-lg border border-gray-200 px-2.5 py-1 text-[11px] font-semibold text-gray-600 transition hover:border-[#256A46]/30 hover:text-[#256A46]">Close</button>
+                                <button type="submit" @disabled(! $kycVerified) class="rounded-lg border border-gray-200 px-2.5 py-1 text-[11px] font-semibold text-gray-600 transition hover:border-[#256A46]/30 hover:text-[#256A46] disabled:cursor-not-allowed disabled:opacity-50">Close</button>
                             </form>
                         </div>
                     @empty
@@ -333,7 +336,7 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" id="reviewBack" class="h-9 rounded-lg border border-gray-200 bg-white text-[11.5px] font-semibold text-gray-600 transition hover:bg-gray-50">Back</button>
-                                <button type="submit" class="h-9 rounded-lg bg-[#256A46] text-[11.5px] font-semibold text-white transition hover:bg-[#1d5738]">Confirm</button>
+                                <button type="submit" @disabled(! $kycVerified) class="h-9 rounded-lg bg-[#256A46] text-[11.5px] font-semibold text-white transition hover:bg-[#1d5738] disabled:cursor-not-allowed disabled:opacity-50">Confirm</button>
                             </div>
                         </div>
 
@@ -438,6 +441,8 @@
             const markets = @json(collect($markets)->keyBy('symbol'));
             const holdings = @json($heldBySymbol);
             const available = {{ (float) $available }};
+            const kycVerified = @json($kycVerified);
+            const kycUrl = @json(route('kyc.status'));
             let selected = @json($selectedSymbol);
             let side = 'buy';
             let orderType = 'market';
@@ -546,8 +551,8 @@
                 const warningEl = el('orderWarning');
                 warningEl.textContent = warning;
                 warningEl.classList.toggle('hidden', warning === '');
-                el('reviewBtn').textContent = quantity > 0 ? 'Review ' + side + ' ' + selected : 'Enter a quantity';
-                el('reviewBtn').disabled = quantity <= 0 || warning !== '';
+                el('reviewBtn').textContent = ! kycVerified ? 'Verify KYC to trade' : (quantity > 0 ? 'Review ' + side + ' ' + selected : 'Enter a quantity');
+                el('reviewBtn').disabled = ! kycVerified || quantity <= 0 || warning !== '';
                 el('reviewBtn').classList.toggle('opacity-60', el('reviewBtn').disabled);
             }
 
@@ -578,6 +583,11 @@
             }
 
             function showReview() {
+                if (! kycVerified) {
+                    window.location.href = kycUrl;
+                    return;
+                }
+
                 const quantity = parseFloat(el('orderQuantity').value) || 0;
                 const price = currentPrice();
                 const notional = quantity * price;

@@ -3,7 +3,13 @@
 @section('title', 'Withdraw - OrbitX')
 @section('breadcrumb', 'Withdraw Funds')
 
+@php
+    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+@endphp
+
 @section('content')
+    @include('partials.kyc-trade-notice')
+
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div class="mb-6">
@@ -82,7 +88,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="mt-6 w-full rounded-lg bg-[#256A46] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d5738]">
+                <button type="submit" @disabled(! $kycVerified) class="mt-6 w-full rounded-lg bg-[#256A46] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d5738] disabled:cursor-not-allowed disabled:opacity-50">
                     Submit Withdrawal Request
                 </button>
                 <p class="mt-3 text-center text-xs text-gray-500">&#128274; Withdrawals are reviewed and processed within 24 hours.</p>

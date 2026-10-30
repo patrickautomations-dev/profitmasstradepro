@@ -4,6 +4,7 @@
 @section('breadcrumb', 'Trade')
 
 @php
+    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
     $markets = [
         'BTC' => [
             'name' => 'Bitcoin',
@@ -153,6 +154,8 @@
                 </a>
             </div>
         </div>
+
+        @include('partials.kyc-trade-notice')
 
         <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
             <div class="flex flex-wrap items-center gap-4 md:gap-6">
@@ -348,7 +351,7 @@
 
                 <p class="mt-3 text-[11px] leading-relaxed text-gray-400" id="riskNote">Spot means you own the coin. No leverage and no liquidation.</p>
 
-                <button type="submit" id="submitBtn" class="mt-3 w-full rounded-lg bg-[#256A46] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d5738]">
+                <button type="submit" id="submitBtn" @disabled(! $kycVerified) class="mt-3 w-full rounded-lg bg-[#256A46] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d5738] disabled:cursor-not-allowed disabled:opacity-50">
                     Buy BTC
                 </button>
             </form>
@@ -494,6 +497,8 @@
             const positions = @json($positions);
             const available = {{ (float) $available }};
             const realizedPnl = {{ (float) $realizedPnl }};
+            const kycVerified = @json($kycVerified);
+            const kycUrl = @json(route('kyc.status'));
             const state = {
                 symbol: 'BTC',
                 mode: 'spot',
@@ -1224,6 +1229,11 @@
                     return;
                 }
 
+                if (! kycVerified) {
+                    window.location.href = kycUrl;
+                    return;
+                }
+
                 const position = positions.find(function (item) {
                     return item.id === button.dataset.closePosition;
                 });
@@ -1252,6 +1262,12 @@
             });
 
             $('tradeForm').addEventListener('submit', function (event) {
+                if (! kycVerified) {
+                    event.preventDefault();
+                    window.location.href = kycUrl;
+                    return;
+                }
+
                 const amount = parseFloat(amountInput.value) || 0;
                 const price = parseFloat(priceInput.value) || 0;
                 const effectivePrice = state.type === 'market' ? state.price : price;

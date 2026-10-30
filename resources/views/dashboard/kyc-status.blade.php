@@ -50,7 +50,7 @@
                         </div>
                         <p class="mt-1 max-w-xl text-sm leading-relaxed text-gray-600">
                             @if ($status === 'pending')
-                                Your details and documents were submitted on {{ $kyc['submitted_at'] ?? 'record' }}. Our compliance team usually reviews them within 24-48 hours. Trading, investing, and withdrawals remain locked until approval.
+                                Your details and documents were submitted on {{ $kyc['submitted_at'] ?? 'record' }}. Our compliance team usually reviews them within 24-48 hours. You can browse every market, but trading and withdrawals remain locked until approval.
                             @elseif ($status === 'verified')
                                 Your identity and residential address have been verified. Trading, investing, and withdrawals are now unlocked.
                             @elseif ($status === 'rejected')

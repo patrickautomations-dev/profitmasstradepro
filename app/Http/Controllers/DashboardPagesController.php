@@ -91,13 +91,10 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        if ($response = $this->requireVerifiedKyc('withdraw funds')) {
-            return $response;
-        }
-
         return view('dashboard.withdraw', [
             'user' => session('orbitx_user'),
             'available' => $this->wallet->balance(),
+            'kycVerified' => $this->kycVerified(),
         ]);
     }
 
@@ -173,22 +170,15 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        if ($response = $this->requireVerifiedKyc('buy crypto')) {
-            return $response;
-        }
-
         return view('dashboard.buy-crypto', [
             'user' => session('orbitx_user'),
+            'kycVerified' => $this->kycVerified(),
         ]);
     }
 
     public function stockTrading()
     {
         if ($response = $this->guard()) {
-            return $response;
-        }
-
-        if ($response = $this->requireVerifiedKyc('access stock trading')) {
             return $response;
         }
 
@@ -205,6 +195,7 @@ class DashboardPagesController extends Controller
               'user' => session('orbitx_user'),
               'available' => $this->wallet->balance(),
               'realizedPnl' => round($realizedStockPnl, 2),
+              'kycVerified' => $this->kycVerified(),
             'markets' => $markets,
             'holdings' => $holdings,
             'orders' => $this->stockOrders(),
@@ -433,10 +424,6 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        if ($response = $this->requireVerifiedKyc('access the trading terminal')) {
-            return $response;
-        }
-
         $user = session('orbitx_user');
 
         return view('dashboard.trade', [
@@ -445,6 +432,7 @@ class DashboardPagesController extends Controller
             'realizedPnl' => $this->wallet->realizedPnl(),
             'positions' => $this->wallet->positions(),
             'orders' => $this->tradeOrders(),
+            'kycVerified' => $this->kycVerified(),
         ]);
     }
 
@@ -698,10 +686,6 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        if ($response = $this->requireVerifiedKyc('access options trading')) {
-            return $response;
-        }
-
         $user = session('orbitx_user');
 
         return view('dashboard.options', [
@@ -712,6 +696,7 @@ class DashboardPagesController extends Controller
             'expiries' => $this->optionExpiries(),
             'positions' => $this->wallet->optionPositions(),
             'orders' => session('orbitx_option_orders', []),
+            'kycVerified' => $this->kycVerified(),
         ]);
     }
 
@@ -1350,6 +1335,11 @@ class DashboardPagesController extends Controller
     private function syncKycSession(User $user): void
     {
         session(['orbitx_kyc' => $this->kycFor($user)]);
+    }
+
+    private function kycVerified(): bool
+    {
+        return session('orbitx_kyc.status', 'not_submitted') === 'verified';
     }
 
     private function requireVerifiedKyc(string $action)

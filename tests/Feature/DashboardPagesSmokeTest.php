@@ -529,7 +529,7 @@ class DashboardPagesSmokeTest extends TestCase
         ]);
     }
 
-    public function test_restricted_pages_require_verified_kyc(): void
+    public function test_pages_are_visible_but_trading_requires_verified_kyc(): void
     {
         $this->user->update(['kyc_status' => 'not_submitted']);
 
@@ -550,6 +550,13 @@ class DashboardPagesSmokeTest extends TestCase
         foreach (['/withdraw', '/buy-crypto', '/stock-trading', '/trade', '/options'] as $uri) {
             $this->withSession($this->userSession())
                 ->get($uri)
+                ->assertOk()
+                ->assertSee('KYC verification required');
+        }
+
+        foreach (['/withdraw', '/stock-trading', '/trade', '/options'] as $uri) {
+            $this->withSession($this->userSession())
+                ->post($uri)
                 ->assertRedirect(route('kyc.status'))
                 ->assertSessionHas('error');
         }
@@ -559,7 +566,8 @@ class DashboardPagesSmokeTest extends TestCase
         foreach (['/withdraw', '/buy-crypto', '/stock-trading', '/trade', '/options'] as $uri) {
             $this->withSession($this->userSession())
                 ->get($uri)
-                ->assertOk();
+                ->assertOk()
+                ->assertDontSee('KYC verification required');
         }
 
         $this->withSession($this->userSession())

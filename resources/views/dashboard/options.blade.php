@@ -3,6 +3,10 @@
 @section('title', 'Options - OrbitX')
 @section('breadcrumb', 'Options')
 
+@php
+    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+@endphp
+
 @push('styles')
     <style>
         .num {
@@ -145,6 +149,8 @@
                 </a>
             </div>
         </div>
+
+        @include('partials.kyc-trade-notice')
 
         <div class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-relaxed text-amber-900">
             <i data-lucide="shield-alert" class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600"></i>
@@ -385,7 +391,7 @@
                         <span class="num font-semibold text-gray-900">${{ number_format($available, 2) }} USDT</span>
                         </div>
 
-                        <button type="submit" id="buyOptionBtn" class="w-full rounded-lg bg-[#256A46] px-4 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#1d5738]">
+                        <button type="submit" id="buyOptionBtn" @disabled(! $kycVerified) class="w-full rounded-lg bg-[#256A46] px-4 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-[#1d5738] disabled:cursor-not-allowed disabled:opacity-50">
                             Buy contract
                         </button>
 
@@ -415,6 +421,8 @@
             const expiries = @json($expiries);
             const positions = @json($positions);
             const available = {{ (float) $available }};
+            const kycVerified = @json($kycVerified);
+            const kycUrl = @json(route('kyc.status'));
             const RISK_FREE = 0.042;
             const MULTIPLIER = 100;
 
@@ -760,8 +768,11 @@
                 $('fPremium').value = String(contract.mid);
 
                 const button = $('buyOptionBtn');
-                button.textContent = `Buy ${contract.type === 'call' ? 'Call' : 'Put'} · ${money(total)}`;
-                button.className = `w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold text-white transition ${contract.type === 'call' ? 'bg-[#256A46] hover:bg-[#1d5738]' : 'bg-red-600 hover:bg-red-700'}`;
+                button.disabled = ! kycVerified;
+                button.textContent = ! kycVerified ? 'Verify KYC to trade' : `Buy ${contract.type === 'call' ? 'Call' : 'Put'} · ${money(total)}`;
+                button.className = ! kycVerified
+                    ? 'w-full cursor-not-allowed rounded-lg bg-gray-400 px-4 py-2.5 text-[12.5px] font-bold text-white opacity-60'
+                    : `w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold text-white transition ${contract.type === 'call' ? 'bg-[#256A46] hover:bg-[#1d5738]' : 'bg-red-600 hover:bg-red-700'}`;
 
                 if (window.lucide) window.lucide.createIcons();
             }
@@ -866,6 +877,11 @@
 
                 if (!button) return;
 
+                if (! kycVerified) {
+                    window.location.href = kycUrl;
+                    return;
+                }
+
                 const position = positions.find((item) => item.id === button.dataset.closeOption);
                 if (!position) return;
 
@@ -885,6 +901,12 @@
             });
 
             $('optionForm').addEventListener('submit', (event) => {
+                if (! kycVerified) {
+                    event.preventDefault();
+                    window.location.href = kycUrl;
+                    return;
+                }
+
                 if (!state.selected) {
                     event.preventDefault();
                     return;

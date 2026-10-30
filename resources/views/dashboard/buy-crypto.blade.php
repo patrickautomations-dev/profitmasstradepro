@@ -4,6 +4,7 @@
 @section('breadcrumb', 'Buy Crypto')
 
 @php
+    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
     $platforms = [
         [
             'id' => 'moonpay',
@@ -73,6 +74,8 @@
 
 @section('content')
     <div class="space-y-6">
+        @include('partials.kyc-trade-notice')
+
         <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
