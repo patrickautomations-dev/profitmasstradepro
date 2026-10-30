@@ -46,6 +46,6 @@ class ExampleTest extends TestCase
     {
         $this->get('/this-page-does-not-exist')
             ->assertNotFound()
-            ->assertSee('This page drifted out of orbit.');
+            ->assertSee('This page drifted out of OrbitX.');
     }
 }
