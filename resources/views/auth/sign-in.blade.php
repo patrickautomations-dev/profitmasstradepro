@@ -66,9 +66,6 @@
                       <p class="mt-6 text-center text-sm text-gray-600">
                           Don't have an account? <a href="/sign-up" class="font-medium hover:underline" style="color: #256A46;">Sign up</a>
                       </p>
-                      <p class="mt-3 text-center text-xs text-gray-400">
-                          Platform operator? <a href="{{ route('admin.login') }}" class="font-medium hover:underline" style="color: #256A46;">Administrator access</a>
-                      </p>
                 </div>
             </div>
             <div class="hidden lg:block h-screen relative overflow-hidden">

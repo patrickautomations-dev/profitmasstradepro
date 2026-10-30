@@ -319,8 +319,9 @@
                     </ul>
                 </div>
             </div>
-            <div class="pt-8 border-t border-gray-300/50">
+            <div class="flex flex-col gap-2 border-t border-gray-300/50 pt-8 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs text-gray-500">&copy; 2026 OrbitX. All rights reserved.</p>
+                <a href="{{ route('admin.login') }}" class="text-xs font-medium text-gray-500 transition-colors hover:text-[#256A46]">Admin login</a>
             </div>
         </div>
     </footer>
