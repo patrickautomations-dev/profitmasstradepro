@@ -85,6 +85,52 @@
             opacity: 1;
             transform: translateY(-50%) translateX(0);
         }
+
+        @media (max-width: 767px) {
+            #sidebar.flex {
+                width: 17rem;
+                align-items: stretch;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+
+            #sidebar.flex .sidebar-nav {
+                align-items: stretch;
+            }
+
+            #sidebar.flex .sidebar-link,
+            #sidebar.flex form button {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 0.75rem;
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+
+            #sidebar.flex form {
+                width: 100%;
+            }
+
+            #sidebar.flex .sidebar-tooltip {
+                position: static;
+                left: auto;
+                top: auto;
+                display: inline;
+                transform: none;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                padding: 0;
+                font-size: 14px;
+                font-weight: 500;
+                opacity: 1;
+                box-shadow: none;
+            }
+
+            #sidebar.flex .sidebar-tooltip::before {
+                display: none;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -92,12 +138,12 @@
     <div class="min-h-screen">
         <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-black/40 md:hidden"></div>
 
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-[76px] flex-col items-center bg-[#256A46] py-5 md:flex">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-[76px] flex-col items-center overflow-y-auto bg-[#256A46] py-5 md:flex">
             <a href="/" class="mb-7 flex h-11 w-11 items-center justify-center rounded-xl bg-white">
                 <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="OrbitX" class="h-7 w-7">
             </a>
 
-            <nav class="flex flex-1 flex-col items-center gap-2">
+            <nav class="sidebar-nav flex flex-1 flex-col items-center gap-2">
                 <a href="{{ route('dashboard') }}" aria-label="Dashboard" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg transition {{ request()->routeIs('dashboard') ? $activeNav : $idleNav }}">
                     <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Dashboard</span>

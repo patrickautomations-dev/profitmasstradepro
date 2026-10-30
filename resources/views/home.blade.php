@@ -23,6 +23,92 @@
     </div>
 </section>
 
+@php
+    $marketTickers = [
+        ['coin' => 'bitcoin', 'symbol' => 'BTC', 'icon' => 'images/crypto/btc.png', 'price' => '$77,337.00', 'change' => '-4.54%'],
+        ['coin' => 'ethereum', 'symbol' => 'ETH', 'icon' => 'images/crypto/eth.png', 'price' => '$2,240.31', 'change' => '-4.67%'],
+        ['coin' => 'solana', 'symbol' => 'SOL', 'icon' => 'images/crypto/solana.jfif', 'price' => '$94.98', 'change' => '-6.55%'],
+        ['coin' => 'binancecoin', 'symbol' => 'BNB', 'icon' => 'images/crypto/bnb.svg', 'price' => '$700.88', 'change' => '-6.25%'],
+        ['coin' => 'ripple', 'symbol' => 'XRP', 'icon' => 'images/crypto/xrp.svg', 'price' => '$1.2500', 'change' => '-3.70%'],
+        ['coin' => 'dogecoin', 'symbol' => 'DOGE', 'icon' => 'images/crypto/doge.svg', 'price' => '$0.075756', 'change' => '-5.23%'],
+        ['coin' => 'cardano', 'symbol' => 'ADA', 'icon' => 'images/crypto/ada.svg', 'price' => '$0.193162', 'change' => '-5.55%'],
+        ['coin' => 'avalanche-2', 'symbol' => 'AVAX', 'icon' => 'images/crypto/avax.svg', 'price' => '$8.36', 'change' => '-6.32%'],
+    ];
+    $tickerLoop = array_merge($marketTickers, $marketTickers);
+@endphp
+
+<section class="overflow-hidden border-y border-gray-200 bg-white py-3" aria-label="Live crypto prices">
+    <div class="market-ticker-mask">
+        <div class="market-ticker flex w-max">
+            @foreach ([0, 1] as $repeat)
+                <div class="flex shrink-0 items-center" @if ($repeat === 1) aria-hidden="true" @endif>
+                    @foreach ($tickerLoop as $ticker)
+                        <div class="flex items-center gap-2 whitespace-nowrap px-5 text-[12px]" data-ticker="{{ $ticker['coin'] }}">
+                            <img src="{{ asset($ticker['icon']) }}" alt="" width="16" height="16" class="h-4 w-4 shrink-0 rounded-full object-contain">
+                            <span class="font-semibold text-gray-900">{{ $ticker['symbol'] }}</span>
+                            <span class="ticker-price text-gray-500">{{ $ticker['price'] }}</span>
+                            <span class="ticker-change text-[11px] font-medium {{ str_starts_with($ticker['change'], '-') ? 'text-red-500' : 'text-[#256A46]' }}">{{ $ticker['change'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tickerItems = document.querySelectorAll('[data-ticker]');
+
+        if (!tickerItems.length) {
+            return;
+        }
+
+        const ids = [...new Set([...tickerItems].map(function (item) {
+            return item.dataset.ticker;
+        }))].join(',');
+
+        function formatPrice(value) {
+            if (value >= 1000) {
+                return '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            if (value >= 1) {
+                return '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+            }
+
+            return '$' + value.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+        }
+
+        fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids) + '&vs_currencies=usd&include_24hr_change=true')
+            .then(function (response) {
+                return response.ok ? response.json() : Promise.reject();
+            })
+            .then(function (data) {
+                tickerItems.forEach(function (item) {
+                    const coin = data[item.dataset.ticker];
+
+                    if (!coin) {
+                        return;
+                    }
+
+                    const price = item.querySelector('.ticker-price');
+                    const change = item.querySelector('.ticker-change');
+
+                    if (price) {
+                        price.textContent = formatPrice(coin.usd);
+                    }
+
+                    if (change && typeof coin.usd_24h_change === 'number') {
+                        change.textContent = (coin.usd_24h_change >= 0 ? '+' : '') + coin.usd_24h_change.toFixed(2) + '%';
+                        change.style.color = coin.usd_24h_change >= 0 ? '#256A46' : '#dc2626';
+                    }
+                });
+            })
+            .catch(function () {});
+    });
+</script>
+
 <!-- Value Proposition -->
 <section class="max-w-7xl mx-auto px-6 lg:px-12 py-24">
     <div class="grid lg:grid-cols-2 gap-12 items-center">
