@@ -148,6 +148,277 @@
 
 
 
+<!-- Platform Showcase Carousel -->
+@php
+    $showcaseSlides = [
+        [
+            'image' => 'images/screenshots/member-dashboard.jpg',
+            'title' => 'Member dashboard',
+            'caption' => 'Balances, portfolio performance and recent activity in a single, focused view.',
+            'path' => 'orbitx.app/dashboard',
+            'alt' => 'OrbitX member dashboard',
+        ],
+        [
+            'image' => 'images/screenshots/member-trade.jpg',
+            'title' => 'Trading terminal',
+            'caption' => 'Open, monitor and close crypto positions with live pricing and leverage controls.',
+            'path' => 'orbitx.app/trade',
+            'alt' => 'OrbitX crypto trading terminal',
+        ],
+        [
+            'image' => 'images/screenshots/member-stocks.jpg',
+            'title' => 'Stock trading',
+            'caption' => 'Trade leading equities with live quotes, market orders and real-time position tracking.',
+            'path' => 'orbitx.app/stock-trading',
+            'alt' => 'OrbitX stock trading desk',
+        ],
+        [
+            'image' => 'images/screenshots/member-options.jpg',
+            'title' => 'Options desk',
+            'caption' => 'Build calls and puts across major underlyings with clear premium and risk visibility.',
+            'path' => 'orbitx.app/options',
+            'alt' => 'OrbitX options trading desk',
+        ],
+        [
+            'image' => 'images/screenshots/member-buy-crypto.jpg',
+            'title' => 'Buy crypto',
+            'caption' => 'Purchase digital assets instantly with transparent pricing and immediate settlement.',
+            'path' => 'orbitx.app/buy-crypto',
+            'alt' => 'OrbitX buy crypto page',
+        ],
+        [
+            'image' => 'images/screenshots/member-transactions.jpg',
+            'title' => 'Transaction history',
+            'caption' => 'A complete, auditable record of every deposit and withdrawal on your account.',
+            'path' => 'orbitx.app/transactions',
+            'alt' => 'OrbitX transaction history',
+        ],
+        [
+            'image' => 'images/screenshots/member-profile.jpg',
+            'title' => 'Account & security',
+            'caption' => 'Manage profile details, verification status and account security in one place.',
+            'path' => 'orbitx.app/profile',
+            'alt' => 'OrbitX account profile settings',
+        ],
+    ];
+@endphp
+<section class="relative overflow-hidden bg-white py-24 md:py-32">
+    <div class="pointer-events-none absolute -left-32 top-24 h-96 w-96 rounded-full bg-[#d4af37]/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#256A46]/5 blur-3xl"></div>
+    <div class="relative mx-auto max-w-7xl px-6 lg:px-12">
+        <div class="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div class="max-w-2xl">
+                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Inside the platform</p>
+                <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#0a2416] md:text-5xl">
+                    One command center for every market.
+                </h2>
+                <p class="mt-4 text-lg leading-relaxed text-slate-600">
+                    From crypto and stocks to options and treasury, OrbitX gives your team the live visibility it needs to move with conviction.
+                </p>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button type="button" data-showcase-prev aria-label="Previous screenshot" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[#256A46]/40 hover:bg-[#256A46]/5 hover:text-[#256A46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#256A46]/30">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <button type="button" data-showcase-next aria-label="Next screenshot" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[#256A46]/40 hover:bg-[#256A46]/5 hover:text-[#256A46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#256A46]/30">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="showcase" class="relative" tabindex="0" aria-roledescription="carousel" aria-label="OrbitX platform screenshots">
+            <div class="rounded-[26px] border border-slate-200 bg-white p-2 shadow-[0_30px_80px_rgba(15,23,42,0.12)] md:p-3">
+                <div class="flex items-center gap-3 px-2 pb-3 pt-1.5">
+                    <div class="flex items-center gap-1.5 pl-1">
+                        <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
+                    </div>
+                    <div class="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+                        <svg class="h-3.5 w-3.5 shrink-0 text-[#256A46]/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 11c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM5 21v-2a7 7 0 0114 0v2"></path></svg>
+                        <span class="truncate text-[11px] font-medium text-slate-500" data-showcase-path>orbitx.app/dashboard</span>
+                    </div>
+                    <span class="hidden items-center gap-1.5 rounded-full border border-[#256A46]/20 bg-[#256A46]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#256A46] sm:flex">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#256A46]"></span>
+                        Live
+                    </span>
+                </div>
+
+                <div class="overflow-hidden rounded-[18px] border border-slate-200 bg-slate-100">
+                    <div class="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" data-showcase-track>
+                        @foreach ($showcaseSlides as $i => $slide)
+                            <figure class="w-full shrink-0">
+                                <img src="{{ asset($slide['image']) }}" alt="{{ $slide['alt'] }}" width="1600" height="1000" @if ($i === 0) loading="eager" @else loading="lazy" @endif class="block h-auto w-full select-none">
+                            </figure>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-4 px-3 pb-2 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#a9842a]">Platform view</p>
+                        <p class="mt-1 text-sm font-semibold text-[#0a2416]" data-showcase-title>{{ $showcaseSlides[0]['title'] }}</p>
+                        <p class="mt-0.5 max-w-xl text-[12px] leading-relaxed text-slate-500" data-showcase-caption>{{ $showcaseSlides[0]['caption'] }}</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2" role="tablist" aria-label="Choose a screenshot">
+                        @foreach ($showcaseSlides as $i => $slide)
+                            <button type="button" role="tab" aria-selected="{{ $i === 0 ? 'true' : 'false' }}" aria-label="{{ $slide['title'] }}" data-showcase-dot="{{ $i }}" class="showcase-dot h-2 rounded-full transition-all duration-300 {{ $i === 0 ? 'is-active w-7' : 'w-2' }}"></button>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .showcase-dot { background: rgba(15, 23, 42, 0.18); }
+    .showcase-dot.is-active { background: #256A46; }
+    #showcase:focus-visible { outline: none; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const root = document.getElementById('showcase');
+
+        if (!root) {
+            return;
+        }
+
+        const track = root.querySelector('[data-showcase-track]');
+        const slides = Array.from(track.children);
+        const dots = Array.from(root.querySelectorAll('[data-showcase-dot]'));
+        const titleEl = root.querySelector('[data-showcase-title]');
+        const captionEl = root.querySelector('[data-showcase-caption]');
+        const pathEl = root.querySelector('[data-showcase-path]');
+        const prevButton = document.querySelector('[data-showcase-prev]');
+        const nextButton = document.querySelector('[data-showcase-next]');
+
+        const meta = @json($showcaseSlides);
+        const total = slides.length;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let index = 0;
+        let timer = null;
+
+        function render() {
+            track.style.transform = 'translateX(' + (-index * 100) + '%)';
+
+            const item = meta[index];
+
+            if (titleEl) titleEl.textContent = item.title;
+            if (captionEl) captionEl.textContent = item.caption;
+            if (pathEl) pathEl.textContent = item.path;
+
+            dots.forEach(function (dot, i) {
+                const active = i === index;
+
+                dot.classList.toggle('is-active', active);
+                dot.classList.toggle('w-7', active);
+                dot.classList.toggle('w-2', !active);
+                dot.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+
+            slides.forEach(function (slide, i) {
+                slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+            });
+        }
+
+        function goTo(i) {
+            index = (i + total) % total;
+            render();
+        }
+
+        function start() {
+            if (reduceMotion) return;
+            stop();
+            timer = window.setInterval(function () {
+                goTo(index + 1);
+            }, 6000);
+        }
+
+        function stop() {
+            if (timer) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        prevButton?.addEventListener('click', function () {
+            goTo(index - 1);
+            start();
+        });
+
+        nextButton?.addEventListener('click', function () {
+            goTo(index + 1);
+            start();
+        });
+
+        dots.forEach(function (dot) {
+            dot.addEventListener('click', function () {
+                goTo(Number(dot.dataset.showcaseDot));
+                start();
+            });
+        });
+
+        root.addEventListener('mouseenter', stop);
+        root.addEventListener('mouseleave', start);
+        root.addEventListener('focusin', stop);
+        root.addEventListener('focusout', function (event) {
+            if (!root.contains(event.relatedTarget)) {
+                start();
+            }
+        });
+
+        root.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                goTo(index - 1);
+            }
+
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                goTo(index + 1);
+            }
+        });
+
+        let touchStartX = null;
+
+        root.addEventListener('touchstart', function (event) {
+            touchStartX = event.touches[0].clientX;
+        }, { passive: true });
+
+        root.addEventListener('touchend', function (event) {
+            if (touchStartX === null) {
+                return;
+            }
+
+            const delta = event.changedTouches[0].clientX - touchStartX;
+
+            if (Math.abs(delta) > 45) {
+                goTo(index + (delta < 0 ? 1 : -1));
+            }
+
+            touchStartX = null;
+        }, { passive: true });
+
+        window.addEventListener('load', function () {
+            window.setTimeout(function () {
+                slides.forEach(function (slide) {
+                    const image = slide.querySelector('img');
+
+                    if (image && image.loading === 'lazy') {
+                        const preload = new Image();
+                        preload.src = image.currentSrc || image.src;
+                    }
+                });
+            }, 900);
+        });
+
+        render();
+        start();
+    });
+</script>
+
 <!-- Goals Section -->
 <section class="relative overflow-hidden py-28 md:py-32" style="background-image: url('{{ asset('images/goals-bg.jpg') }}'); background-size: cover; background-position: center;">
     <div class="absolute inset-0 bg-gradient-to-r from-[#04130c]/85 via-[#04130c]/55 to-transparent"></div>
