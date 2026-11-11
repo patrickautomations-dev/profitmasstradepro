@@ -62,7 +62,7 @@
         </div>
     </div>
 
-    <div class="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+    <div class="mt-5 grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
         <section class="admin-card overflow-hidden">
             <div class="flex items-center justify-between border-b border-[#edf0eb] px-5 py-4">
                 <div>
