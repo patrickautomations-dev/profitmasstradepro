@@ -147,6 +147,125 @@
 </section>
 
 
+<!-- Platform Demo -->
+<section class="relative overflow-hidden bg-[#04130c] py-24 md:py-32">
+    <div class="pointer-events-none absolute -left-32 top-16 h-96 w-96 rounded-full bg-[#256A46]/25 blur-3xl"></div>
+    <div class="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#d4af37]/10 blur-3xl"></div>
+    <div class="relative mx-auto max-w-7xl px-6 lg:px-12">
+        <div class="mx-auto max-w-2xl text-center">
+            <!-- <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#d4af37]">See it in action</p> -->
+            <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-tight text-white md:text-5xl">
+                From market view to filled order in under a minute.
+            </h2>
+            <p class="mt-4 text-lg leading-relaxed text-white/70">
+                Watch a member open the stock desk, size a position and confirm an NVDA market order — start to finish, all from one dashboard.
+            </p>
+        </div>
+
+        <div class="mx-auto mt-12 max-w-6xl">
+            <div class="rounded-[26px] border border-white/15 bg-white p-2 shadow-[0_40px_100px_rgba(0,0,0,0.45)] md:p-3">
+                <div class="flex items-center gap-3 px-2 pb-3 pt-1.5">
+                    <div class="flex items-center gap-1.5 pl-1">
+                        <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
+                    </div>
+                    <div class="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+                        <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <span class="truncate text-[11px] font-medium text-slate-500">orbitx.app/stock-trading</span>
+                    </div>
+                    <span class="hidden items-center gap-1.5 rounded-full border border-[#a9842a]/30 bg-[#a9842a]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#a9842a] sm:flex">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#a9842a]"></span>
+                        Product demo
+                    </span>
+                </div>
+
+                <div class="overflow-hidden rounded-[18px] border border-slate-200 bg-slate-100">
+                    <video data-demo-video class="block h-auto w-full" muted loop playsinline preload="metadata" poster="{{ asset('videos/stock-trading-demo-poster.jpg') }}" aria-label="Screen recording of a member buying 25 NVDA shares on the OrbitX stock trading desk">
+                        <source src="{{ asset('videos/stock-trading-demo-fast.mp4') }}" type="video/mp4">
+                        Your browser does not support embedded video.
+                    </video>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-xs font-medium uppercase tracking-[0.14em] text-white/45">Demo account · 25 NVDA shares · Market order</p>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium tabular-nums text-white/40">00:34</span>
+                    <button type="button" data-demo-toggle class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/70 transition hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]/50">
+                        <svg data-demo-play-icon class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                        <svg data-demo-pause-icon class="hidden h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>
+                        <span data-demo-toggle-label>Play demo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const video = document.querySelector('[data-demo-video]');
+        const toggle = document.querySelector('[data-demo-toggle]');
+
+        if (!video) {
+            return;
+        }
+
+        const playIcon = toggle ? toggle.querySelector('[data-demo-play-icon]') : null;
+        const pauseIcon = toggle ? toggle.querySelector('[data-demo-pause-icon]') : null;
+        const label = toggle ? toggle.querySelector('[data-demo-toggle-label]') : null;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function sync() {
+            const paused = video.paused;
+
+            if (playIcon) playIcon.classList.toggle('hidden', !paused);
+            if (pauseIcon) pauseIcon.classList.toggle('hidden', paused);
+            if (label) label.textContent = paused ? 'Play demo' : 'Pause demo';
+            if (toggle) toggle.setAttribute('aria-label', paused ? 'Play product demo' : 'Pause product demo');
+        }
+
+        function play() {
+            const attempt = video.play();
+
+            if (attempt && attempt.catch) {
+                attempt.catch(function () {});
+            }
+        }
+
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                if (video.paused) {
+                    play();
+                } else {
+                    video.pause();
+                }
+            });
+        }
+
+        video.addEventListener('play', sync);
+        video.addEventListener('pause', sync);
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        if (!reduceMotion) play();
+                    } else {
+                        video.pause();
+                    }
+                });
+            }, { threshold: 0.35 });
+
+            observer.observe(video);
+        } else if (!reduceMotion) {
+            play();
+        }
+
+        sync();
+    });
+</script>
 
 <!-- Platform Showcase Carousel -->
 @php
@@ -208,7 +327,7 @@
     <div class="relative mx-auto max-w-7xl px-6 lg:px-12">
         <div class="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div class="max-w-2xl">
-                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Inside the platform</p>
+                <!-- <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Inside the platform</p> -->
                 <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#0a2416] md:text-5xl">
                     One command center for every market.
                 </h2>
