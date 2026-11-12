@@ -327,14 +327,25 @@
     </footer>
 
     <script>
-        window.addEventListener('load', function() {
+        function hideLoader() {
             const loader = document.getElementById('loader');
-            if (loader) {
-                setTimeout(function() {
-                    loader.classList.add('hide');
-                }, 600);
-            }
-        });
+            if (!loader || loader.classList.contains('hide')) return;
+            loader.classList.add('hide');
+            window.setTimeout(function() {
+                loader.style.display = 'none';
+            }, 600);
+        }
+
+        if (document.readyState === 'complete') {
+            window.setTimeout(hideLoader, 600);
+        } else {
+            window.addEventListener('load', function() {
+                window.setTimeout(hideLoader, 600);
+            });
+            document.addEventListener('DOMContentLoaded', function() {
+                window.setTimeout(hideLoader, 1200);
+            });
+        }
 
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const mobileSidebar = document.getElementById('mobileSidebar');
