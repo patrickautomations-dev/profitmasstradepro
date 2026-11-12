@@ -363,7 +363,7 @@
                     </span>
                 </div>
 
-                <div class="overflow-hidden rounded-[18px] border border-slate-200 bg-slate-100">
+                <div class="overflow-hidden rounded-md border border-slate-200 bg-slate-100">
                     <div class="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" data-showcase-track>
                         @foreach ($showcaseSlides as $i => $slide)
                             <figure class="w-full shrink-0">
