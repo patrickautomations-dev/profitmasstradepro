@@ -180,7 +180,7 @@
                     </span>
                 </div>
 
-                <div class="overflow-hidden  border border-slate-200 bg-slate-100">
+                <div class="overflow-hidden rounded-md border border-slate-200 bg-slate-100">
                     <video data-demo-video class="block h-auto w-full" muted loop playsinline preload="metadata" poster="{{ asset('videos/stock-trading-demo-poster.jpg') }}" aria-label="Screen recording of a member buying 25 NVDA shares on the OrbitX stock trading desk">
                         <source src="{{ asset('videos/stock-trading-demo-fast.mp4') }}" type="video/mp4">
                         Your browser does not support embedded video.
