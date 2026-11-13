@@ -116,7 +116,7 @@
 
             <div class="relative grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Discover</p>
+                    <!-- <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Discover</p> -->
                     <h1 class="mt-4 text-6xl font-semibold leading-[0.95] tracking-tight text-[#0a2416] md:text-8xl">Invest</h1>
                     <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-700 md:text-xl">
                         No longer just for institutions. Now available to investors who want more from their crypto portfolio.
@@ -165,19 +165,6 @@
                         <div class="overflow-hidden rounded-[16px] border border-slate-200 bg-slate-100">
                             <img src="{{ asset('images/screenshots/member-dashboard.jpg') }}" alt="OrbitX member dashboard showing portfolio balance and recent activity" width="2400" height="1500" loading="eager" class="block h-auto w-full select-none">
                         </div>
-                    </div>
-
-                    <div class="absolute bottom-4 left-4 hidden items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-[0_18px_40px_rgba(6,20,14,0.16)] backdrop-blur sm:flex">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#256A46]/10 text-[#256A46]">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </span>
-                        <span>
-                            <span class="block text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Markets</span>
-                            <span class="flex items-center gap-1.5 text-sm font-semibold text-[#0a2416]">
-                                <span class="h-1.5 w-1.5 rounded-full bg-[#256A46]"></span>
-                                Open 24/7
-                            </span>
-                        </span>
                     </div>
                 </div>
             </div>
@@ -291,7 +278,7 @@
 <section class="py-24 md:py-32">
     <div class="mx-auto max-w-7xl px-6 lg:px-12">
         <div class="max-w-3xl">
-            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Investment styles</p>
+            <!-- <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">Investment styles</p> -->
             <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#0a2416] md:text-5xl">We offer three cornerstones of crypto investing</h2>
             <p class="mt-4 text-lg leading-relaxed text-slate-600">Different goals need different approaches. Bring income, growth and preservation strategies together in one account.</p>
         </div>
@@ -342,7 +329,7 @@
     <div class="mx-auto max-w-7xl px-6 lg:px-12">
         <div class="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">A whole ecosystem of support</p>
+                <!-- <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#a9842a]">A whole ecosystem of support</p> -->
                 <h2 class="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#0a2416] md:text-5xl">A whole neighborhood of support.</h2>
                 <p class="mt-4 text-lg leading-relaxed text-slate-600">
                     At OrbitX, we carefully select the infrastructure and research behind every strategy so you can access crypto markets with confidence.
