@@ -27,8 +27,8 @@ class SignInTest extends TestCase
 
         $response->assertRedirect('/dashboard');
         $response->assertSessionHas('onboarding.completed', true);
-        $response->assertSessionHas('orbitx_kyc.status', 'not_submitted');
-        $response->assertSessionHas('orbitx_user', [
+        $response->assertSessionHas('profitmasstradepro_kyc.status', 'not_submitted');
+        $response->assertSessionHas('profitmasstradepro_user', [
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,

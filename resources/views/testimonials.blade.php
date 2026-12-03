@@ -6,7 +6,7 @@
     
     <div class="space-y-8">
         <div class="border-l-4 border-gray-900 pl-6">
-            <p class="text-lg text-gray-700 italic mb-4">"OrbitX has made it easy to diversify my portfolio into digital assets with professional guidance."</p>
+            <p class="text-lg text-gray-700 italic mb-4">"Profit Mass Trade Pro has made it easy to diversify my portfolio into digital assets with professional guidance."</p>
             <p class="text-gray-900 font-medium">— Sarah M., Investor</p>
         </div>
     </div>

@@ -1,35 +1,35 @@
 @php
-    $navUser = session('orbitx_user');
+    $navUser = session('profitmasstradepro_user');
     $navName = trim($navUser['name'] ?? 'Investor');
     $navFirstName = explode(' ', $navName)[0] ?: 'Investor';
     $navInitials = collect(explode(' ', $navName))->filter()->take(2)->map(fn ($part) => strtoupper(substr($part, 0, 1)))->implode('');
-    $shareImage = asset('images/orbitx-share.png').'?v='.(filemtime(public_path('images/orbitx-share.png')) ?: 1);
+    $shareImage = asset('images/profitmasstradepro-share.png').'?v='.(filemtime(public_path('images/profitmasstradepro-share.png')) ?: 1);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'OrbitX - Direct Access To Crypto Market Investing')</title>
-    <meta name="description" content="@yield('meta_description', 'From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.')">
+    <title>@yield('title', 'Profit Mass Trade Pro - Direct Access To Crypto Market Investing')</title>
+    <meta name="description" content="@yield('meta_description', 'From crypto to digital assets, Profit Mass Trade Pro gives accredited investors direct access to exclusive crypto market investment opportunities.')">
     <meta name="theme-color" content="#256A46">
 
     @include('partials.favicon')
 
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="OrbitX">
-    <meta property="og:title" content="@yield('og_title', 'OrbitX - Direct Access To Crypto Market Investing')">
-    <meta property="og:description" content="@yield('og_description', 'From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.')">
+    <meta property="og:site_name" content="Profit Mass Trade Pro">
+    <meta property="og:title" content="@yield('og_title', 'Profit Mass Trade Pro - Direct Access To Crypto Market Investing')">
+    <meta property="og:description" content="@yield('og_description', 'From crypto to digital assets, Profit Mass Trade Pro gives accredited investors direct access to exclusive crypto market investment opportunities.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="{{ $shareImage }}">
     <meta property="og:image:secure_url" content="{{ $shareImage }}">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="OrbitX logo - Direct access to crypto market investing">
+    <meta property="og:image:alt" content="Profit Mass Trade Pro logo - Direct access to crypto market investing">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('og_title', 'OrbitX - Direct Access To Crypto Market Investing')">
-    <meta name="twitter:description" content="@yield('og_description', 'From crypto to digital assets, OrbitX gives accredited investors direct access to exclusive crypto market investment opportunities.')">
+    <meta name="twitter:title" content="@yield('og_title', 'Profit Mass Trade Pro - Direct Access To Crypto Market Investing')">
+    <meta name="twitter:description" content="@yield('og_description', 'From crypto to digital assets, Profit Mass Trade Pro gives accredited investors direct access to exclusive crypto market investment opportunities.')">
     <meta name="twitter:image" content="{{ $shareImage }}">
 
     <link rel="stylesheet" href="{{ asset('css/clash-display.css') }}">
@@ -134,8 +134,8 @@
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center">
                     <a href="/" class="flex items-center gap-1">
-                        <img src="/images/logoipsum-custom-logo.svg" alt="OrbitX" class="h-10 w-auto">
-                        <span class="text-xl font-semibold text-gray-900">RBITX</span>
+                        <img src="/images/logoipsum-custom-logo.svg" alt="Profit Mass Trade Pro" class="h-10 w-auto">
+                        <span class="text-xl font-semibold text-gray-900">Profit Mass Trade Pro</span>
                     </a>
                     <div class="hidden lg:ml-12 lg:flex lg:items-center lg:space-x-8">
                         <a href="/offerings" class="text-gray-900 hover:opacity-70 text-sm font-medium transition-opacity">Offerings</a>
@@ -226,8 +226,8 @@
         <div id="mobileSidebarContent" class="absolute right-0 top-0 h-full w-80 bg-[#f1edeb] shadow-xl transform translate-x-full transition-transform duration-300 ease-in-out">
             <div class="flex items-center justify-between p-6 border-b border-gray-300/50">
                 <div class="flex items-center gap-1">
-                    <img src="/images/logoipsum-custom-logo.svg" alt="OrbitX" class="h-8 w-auto">
-                    <span class="text-lg font-semibold text-gray-900">RBITX</span>
+                    <img src="/images/logoipsum-custom-logo.svg" alt="Profit Mass Trade Pro" class="h-8 w-auto">
+                    <span class="text-lg font-semibold text-gray-900">Profit Mass Trade Pro</span>
                 </div>
                 <button id="mobileSidebarClose" class="p-2">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -281,8 +281,8 @@
             <div class="grid grid-cols-2 md:grid-cols-6 gap-8 mb-12">
                 <div class="col-span-2 md:col-span-2">
                     <div class="flex items-center gap-1">
-                        <img src="/images/logoipsum-custom-logo.svg" alt="OrbitX" class="h-8 w-auto">
-                        <span class="text-lg font-semibold text-gray-900">RBITX</span>
+                        <img src="/images/logoipsum-custom-logo.svg" alt="Profit Mass Trade Pro" class="h-8 w-auto">
+                        <span class="text-lg font-semibold text-gray-900">Profit Mass Trade Pro</span>
                     </div>
                     <p class="mt-4 text-sm text-gray-600 leading-relaxed">Direct access to crypto and digital asset markets.</p>
                 </div>
@@ -320,7 +320,7 @@
                 </div>
             </div>
             <div class="flex flex-col gap-2 border-t border-gray-300/50 pt-8 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-xs text-gray-500">&copy; 2026 OrbitX. All rights reserved.</p>
+                <p class="text-xs text-gray-500">&copy; 2026 Profit Mass Trade Pro. All rights reserved.</p>
                 <a href="{{ route('admin.login') }}" class="text-xs font-medium text-gray-500 transition-colors hover:text-[#256A46]">Admin login</a>
             </div>
         </div>

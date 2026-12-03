@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Trade - OrbitX')
+@section('title', 'Trade - Profit Mass Trade Pro')
 @section('breadcrumb', 'Trade')
 
 @php
-    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+    $kycVerified = (bool) ($kycVerified ?? (session('profitmasstradepro_kyc.status') === 'verified'));
     $markets = [
         'BTC' => [
             'name' => 'Bitcoin',
@@ -515,7 +515,7 @@
                 prints: [],
                 leverage: 3,
                 tpSl: false,
-                watch: JSON.parse(localStorage.getItem('orbitx_watchlist') || '["BTC"]'),
+                watch: JSON.parse(localStorage.getItem('profitmasstradepro_watchlist') || '["BTC"]'),
             };
 
             const $ = function (id) { return document.getElementById(id); };
@@ -1245,8 +1245,8 @@
                 const mark = positionMark(position);
 
                 if (!(mark > 0)) {
-                    if (typeof window.orbitxToast === 'function') {
-                        window.orbitxToast({
+                    if (typeof window.profitmasstradeproToast === 'function') {
+                        window.profitmasstradeproToast({
                             tone: 'error',
                             title: 'Price unavailable',
                             message: 'A live mark price is required before this position can be closed.',
@@ -1302,8 +1302,8 @@
 
                         showError(note);
 
-                        if (typeof window.orbitxToast === 'function') {
-                            window.orbitxToast({ tone: 'error', title: 'Not enough holdings', message: note });
+                        if (typeof window.profitmasstradeproToast === 'function') {
+                            window.profitmasstradeproToast({ tone: 'error', title: 'Not enough holdings', message: note });
                         }
 
                         return;
@@ -1321,8 +1321,8 @@
 
                         showError(note);
 
-                        if (typeof window.orbitxToast === 'function') {
-                            window.orbitxToast({ tone: 'error', title: 'Insufficient funds', message: note });
+                        if (typeof window.profitmasstradeproToast === 'function') {
+                            window.profitmasstradeproToast({ tone: 'error', title: 'Insufficient funds', message: note });
                         }
 
                         return;
@@ -1355,7 +1355,7 @@
                     state.watch.splice(index, 1);
                 }
 
-                localStorage.setItem('orbitx_watchlist', JSON.stringify(state.watch));
+                localStorage.setItem('profitmasstradepro_watchlist', JSON.stringify(state.watch));
                 updateWatch();
             });
 

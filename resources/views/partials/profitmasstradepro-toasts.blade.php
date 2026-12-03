@@ -1,7 +1,7 @@
-<div id="orbitxToastStack" class="orbitx-toast-stack" aria-live="polite" aria-atomic="false"></div>
+<div id="profitmasstradeproToastStack" class="profitmasstradepro-toast-stack" aria-live="polite" aria-atomic="false"></div>
 
 <style>
-    .orbitx-toast-stack {
+    .profitmasstradepro-toast-stack {
         position: fixed;
         top: 20px;
         right: 20px;
@@ -13,7 +13,7 @@
         pointer-events: none;
     }
 
-    .orbitx-toast {
+    .profitmasstradepro-toast {
         --toast-accent: #4ade80;
         --toast-duration: 5200ms;
         position: relative;
@@ -38,7 +38,7 @@
         transition: opacity 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .orbitx-toast::before {
+    .profitmasstradepro-toast::before {
         content: "";
         position: absolute;
         inset: 12px auto 12px 0;
@@ -48,17 +48,17 @@
         opacity: 0.9;
     }
 
-    .orbitx-toast.is-visible {
+    .profitmasstradepro-toast.is-visible {
         opacity: 1;
         transform: translateY(0) scale(1);
     }
 
-    .orbitx-toast.is-leaving {
+    .profitmasstradepro-toast.is-leaving {
         opacity: 0;
         transform: translateY(-8px) scale(0.98);
     }
 
-    .orbitx-toast-icon {
+    .profitmasstradepro-toast-icon {
         display: flex;
         width: 38px;
         height: 38px;
@@ -71,17 +71,17 @@
         box-shadow: inset 0 0 18px color-mix(in srgb, var(--toast-accent) 6%, transparent);
     }
 
-    .orbitx-toast-icon svg {
+    .profitmasstradepro-toast-icon svg {
         width: 17px;
         height: 17px;
     }
 
-    .orbitx-toast-copy {
+    .profitmasstradepro-toast-copy {
         min-width: 0;
         padding-top: 1px;
     }
 
-    .orbitx-toast-title {
+    .profitmasstradepro-toast-title {
         margin: 0 0 4px;
         color: #efe3b9;
         font-size: 10px;
@@ -91,14 +91,14 @@
         text-transform: uppercase;
     }
 
-    .orbitx-toast-message {
+    .profitmasstradepro-toast-message {
         margin: 0;
         color: rgba(248, 246, 238, 0.72);
         font-size: 13px;
         line-height: 1.55;
     }
 
-    .orbitx-toast-close {
+    .profitmasstradepro-toast-close {
         display: flex;
         width: 24px;
         height: 24px;
@@ -112,17 +112,17 @@
         transition: color 160ms ease, background 160ms ease;
     }
 
-    .orbitx-toast-close:hover {
+    .profitmasstradepro-toast-close:hover {
         background: rgba(255, 255, 255, 0.06);
         color: rgba(248, 246, 238, 0.85);
     }
 
-    .orbitx-toast-close svg {
+    .profitmasstradepro-toast-close svg {
         width: 14px;
         height: 14px;
     }
 
-    .orbitx-toast-progress {
+    .profitmasstradepro-toast-progress {
         position: absolute;
         bottom: 0;
         left: 0;
@@ -130,21 +130,21 @@
         height: 2px;
         transform-origin: left;
         background: linear-gradient(90deg, transparent, var(--toast-accent));
-        animation: orbitx-toast-progress var(--toast-duration) linear forwards;
+        animation: profitmasstradepro-toast-progress var(--toast-duration) linear forwards;
         opacity: 0.8;
     }
 
-    .orbitx-toast:hover .orbitx-toast-progress {
+    .profitmasstradepro-toast:hover .profitmasstradepro-toast-progress {
         animation-play-state: paused;
     }
 
-    @keyframes orbitx-toast-progress {
+    @keyframes profitmasstradepro-toast-progress {
         from { transform: scaleX(1); }
         to { transform: scaleX(0); }
     }
 
     @media (max-width: 640px) {
-        .orbitx-toast-stack {
+        .profitmasstradepro-toast-stack {
             top: 14px;
             right: 14px;
             width: calc(100vw - 28px);
@@ -152,8 +152,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .orbitx-toast,
-        .orbitx-toast-progress {
+        .profitmasstradepro-toast,
+        .profitmasstradepro-toast-progress {
             animation: none;
             transition: none;
         }
@@ -195,7 +195,7 @@
         function toast(options) {
             const settings = options || {};
             const tone = tones[settings.tone] || tones.info;
-            const stack = document.getElementById('orbitxToastStack');
+            const stack = document.getElementById('profitmasstradeproToastStack');
 
             if (!stack || !settings.message) {
                 return;
@@ -206,23 +206,23 @@
             }
 
             const element = document.createElement('div');
-            element.className = 'orbitx-toast';
+            element.className = 'profitmasstradepro-toast';
             element.setAttribute('role', settings.tone === 'error' ? 'alert' : 'status');
             element.style.setProperty('--toast-accent', tone.accent);
             element.style.setProperty('--toast-duration', (settings.duration || 5200) + 'ms');
             element.innerHTML =
-                '<div class="orbitx-toast-icon">' + tone.icon + '</div>' +
-                '<div class="orbitx-toast-copy">' +
-                    '<p class="orbitx-toast-title"></p>' +
-                    '<p class="orbitx-toast-message"></p>' +
+                '<div class="profitmasstradepro-toast-icon">' + tone.icon + '</div>' +
+                '<div class="profitmasstradepro-toast-copy">' +
+                    '<p class="profitmasstradepro-toast-title"></p>' +
+                    '<p class="profitmasstradepro-toast-message"></p>' +
                 '</div>' +
-                '<button type="button" class="orbitx-toast-close" aria-label="Dismiss notification">' +
+                '<button type="button" class="profitmasstradepro-toast-close" aria-label="Dismiss notification">' +
                     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>' +
                 '</button>' +
-                '<div class="orbitx-toast-progress"></div>';
+                '<div class="profitmasstradepro-toast-progress"></div>';
 
-            element.querySelector('.orbitx-toast-title').textContent = settings.title || tone.label;
-            element.querySelector('.orbitx-toast-message').textContent = settings.message;
+            element.querySelector('.profitmasstradepro-toast-title').textContent = settings.title || tone.label;
+            element.querySelector('.profitmasstradepro-toast-message').textContent = settings.message;
 
             stack.appendChild(element);
 
@@ -240,7 +240,7 @@
                 }, 2200);
             });
 
-            element.querySelector('.orbitx-toast-close').addEventListener('click', function () {
+            element.querySelector('.profitmasstradepro-toast-close').addEventListener('click', function () {
                 window.clearTimeout(timer);
                 dismiss(element);
             });
@@ -252,7 +252,7 @@
             return element;
         }
 
-        window.orbitxToast = toast;
+        window.profitmasstradeproToast = toast;
 
         document.addEventListener('DOMContentLoaded', function () {
             @if (session('status'))

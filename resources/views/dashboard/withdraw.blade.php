@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Withdraw - OrbitX')
+@section('title', 'Withdraw - Profit Mass Trade Pro')
 @section('breadcrumb', 'Withdraw Funds')
 
 @php
-    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+    $kycVerified = (bool) ($kycVerified ?? (session('profitmasstradepro_kyc.status') === 'verified'));
 @endphp
 
 @section('content')
@@ -166,7 +166,7 @@
                 if (value === 'Bank Transfer') {
                     walletLabel.textContent = 'Bank account / IBAN';
                     walletAddress.placeholder = 'Enter your IBAN or account number';
-                    walletHelp.textContent = 'The account name must match your verified OrbitX identity.';
+                    walletHelp.textContent = 'The account name must match your verified Profit Mass Trade Pro identity.';
                 } else {
                     walletLabel.textContent = 'Wallet address';
                     walletAddress.placeholder = 'Enter your wallet address';
@@ -196,8 +196,8 @@
                 if (value > available + 0.00001) {
                     event.preventDefault();
 
-                    if (typeof window.orbitxToast === 'function') {
-                        window.orbitxToast({
+                    if (typeof window.profitmasstradeproToast === 'function') {
+                        window.profitmasstradeproToast({
                             tone: 'error',
                             title: 'Insufficient funds',
                             message: 'Your available balance is $' + available.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '. Reduce the withdrawal amount or deposit more funds.',

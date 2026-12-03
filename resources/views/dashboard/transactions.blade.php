@@ -16,7 +16,7 @@
     };
 @endphp
 
-@section('title', ucfirst($tab) . ' History - OrbitX')
+@section('title', ucfirst($tab) . ' History - Profit Mass Trade Pro')
 @section('breadcrumb', 'Transaction History')
 
 @section('content')

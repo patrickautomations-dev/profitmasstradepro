@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Profile - OrbitX')
+@section('title', 'Profile - Profit Mass Trade Pro')
 @section('breadcrumb', 'Profile')
 
 @php
-    $initials = collect(explode(' ', trim($user['name'] ?? 'OrbitX User')))
+    $initials = collect(explode(' ', trim($user['name'] ?? 'Profit Mass Trade Pro User')))
         ->filter()
         ->take(2)
         ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
@@ -32,7 +32,7 @@
                 <div class="flex items-center gap-4">
                     <span class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-[#256A46] text-xl font-bold text-white">{{ $initials ?: 'OU' }}</span>
                     <div>
-                        <h2 class="text-lg font-semibold text-gray-900">{{ $user['name'] ?? 'OrbitX User' }}</h2>
+                        <h2 class="text-lg font-semibold text-gray-900">{{ $user['name'] ?? 'Profit Mass Trade Pro User' }}</h2>
                         <p class="text-sm text-gray-500">{{ $user['email'] ?? '-' }}</p>
                         <div class="mt-2 flex flex-wrap items-center gap-2">
                             <span class="rounded-full bg-[#256A46]/10 px-2.5 py-1 text-xs font-semibold text-[#256A46]">Active account</span>
@@ -154,7 +154,7 @@
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="text-lg font-semibold text-gray-900">Referral program</h2>
-                    <p class="mt-1 text-sm text-gray-500">Invite friends and earn rewards when they join OrbitX</p>
+                    <p class="mt-1 text-sm text-gray-500">Invite friends and earn rewards when they join Profit Mass Trade Pro</p>
                 </div>
                 <span class="w-fit rounded-full bg-[#256A46]/10 px-3 py-1.5 text-xs font-semibold text-[#256A46]">Code: {{ $referralCode }}</span>
             </div>

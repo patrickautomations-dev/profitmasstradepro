@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Stock Trading - OrbitX')
+@section('title', 'Stock Trading - Profit Mass Trade Pro')
 @section('breadcrumb', 'Stock Trading')
 
 @php
-    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+    $kycVerified = (bool) ($kycVerified ?? (session('profitmasstradepro_kyc.status') === 'verified'));
     $selectedSymbol = strtoupper((string) request('s', $markets[0]['symbol'] ?? 'AAPL'));
     $selected = collect($markets)->firstWhere('symbol', $selectedSymbol) ?? ($markets[0] ?? null);
     $selectedSymbol = $selected['symbol'] ?? 'AAPL';

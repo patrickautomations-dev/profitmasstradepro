@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Page not found - OrbitX')
-@section('meta_description', 'The page you are looking for could not be found. Return to OrbitX to continue exploring digital asset investing.')
-@section('og_title', 'Page not found - OrbitX')
-@section('og_description', 'The page you are looking for could not be found. Return to OrbitX to continue exploring digital asset investing.')
+@section('title', 'Page not found - Profit Mass Trade Pro')
+@section('meta_description', 'The page you are looking for could not be found. Return to Profit Mass Trade Pro to continue exploring digital asset investing.')
+@section('og_title', 'Page not found - Profit Mass Trade Pro')
+@section('og_description', 'The page you are looking for could not be found. Return to Profit Mass Trade Pro to continue exploring digital asset investing.')
 
 @section('content')
 <section class="relative overflow-hidden py-24 md:py-16">
@@ -24,7 +24,7 @@
 
         <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#256A46]">Off the map</p>
         <h1 class="text-4xl font-semibold leading-tight tracking-tight text-gray-900 md:text-6xl">
-            This page drifted out of OrbitX.
+            This page drifted out of Profit Mass Trade Pro.
         </h1>
         <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-gray-600 md:text-lg">
             The link may be broken, or the page may have moved. Let&rsquo;s get you back to a place where your investments are within reach.
@@ -37,7 +37,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5l5 5-5 5"></path>
                 </svg>
             </a>
-            @if (session('orbitx_user'))
+            @if (session('profitmasstradepro_user'))
                 <a href="{{ route('dashboard') }}" class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-900/10 bg-white/70 px-6 py-3.5 text-sm font-semibold text-gray-900 transition duration-200 hover:-translate-y-0.5 hover:border-[#256A46]/25 hover:bg-white sm:w-auto">
                     Go to dashboard
                 </a>

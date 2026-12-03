@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign Up - OrbitX</title>
+    <title>Sign Up - Profit Mass Trade Pro</title>
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,11 +106,11 @@
                 <div class="max-w-md w-full">
                     <div class="mb-6">
                         <a href="/" class="flex items-center gap-1 mb-6">
-                            <img src="/images/logoipsum-custom-logo.svg" alt="OrbitX" class="h-10 w-auto">
-                            <span class="text-xl font-semibold text-gray-900">RBITX</span>
+                            <img src="/images/logoipsum-custom-logo.svg" alt="Profit Mass Trade Pro" class="h-10 w-auto">
+                            <span class="text-xl font-semibold text-gray-900">Profit Mass Trade Pro</span>
                         </a>
                         <h1 class="text-3xl font-bold text-gray-900 mb-2">Create your account</h1>
-                        <p class="text-gray-600">Get started with OrbitX today</p>
+                        <p class="text-gray-600">Get started with Profit Mass Trade Pro today</p>
                     </div>
                     @if ($errors->any())
                         <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -220,7 +220,7 @@
                 </div>
             </div>
             <div class="hidden lg:block relative overflow-hidden">
-                <img src="{{ asset('images/crowdstreet-cta-bg.jpg') }}" alt="OrbitX" class="h-full min-h-screen w-full object-cover">
+                <img src="{{ asset('images/crowdstreet-cta-bg.jpg') }}" alt="Profit Mass Trade Pro" class="h-full min-h-screen w-full object-cover">
                 <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.78) 100%);"></div>
                 <div class="absolute top-8 right-8 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-md">
                     <span class="relative flex h-2 w-2">
@@ -231,7 +231,7 @@
                 </div>
                 <div class="absolute inset-x-0 bottom-0 p-12 xl:p-16">
                     <div class="max-w-xl">
-                        <p class="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-white/60">OrbitX Trading</p>
+                        <p class="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-white/60">Profit Mass Trade Pro Trading</p>
                         <h2 class="text-4xl xl:text-5xl font-semibold leading-[1.1] text-white">Markets move fast.<br>Stay ahead of them.</h2>
                         <p class="mt-5 max-w-md text-base leading-relaxed text-white/75">Trade shares, forex, indices, metals, and energies from a single platform built for decisive investors.</p>
                         <div class="mt-10 grid grid-cols-3 gap-6 border-t border-white/20 pt-8">

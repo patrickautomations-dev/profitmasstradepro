@@ -1,5 +1,5 @@
 @php
-    $admin = request()->attributes->get('orbitx_admin_user') ?? session('orbitx_admin', ['name' => 'Administrator', 'email' => '']);
+    $admin = request()->attributes->get('profitmasstradepro_admin_user') ?? session('profitmasstradepro_admin', ['name' => 'Administrator', 'email' => '']);
     $navItems = [
         ['label' => 'Overview', 'route' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('admin.dashboard')],
         ['label' => 'Users', 'route' => 'admin.users', 'icon' => 'users', 'active' => request()->routeIs('admin.users', 'admin.user')],
@@ -17,7 +17,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin') - OrbitX Control</title>
+    <title>@yield('title', 'Admin') - Profit Mass Trade Pro Control</title>
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,7 +90,7 @@
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 text-[11px] font-extrabold tracking-[0.18em] text-[#e7ce79]">OX</span>
                 <span>
-                    <span class="block text-[15px] font-semibold tracking-wide">OrbitX</span>
+                    <span class="block text-[15px] font-semibold tracking-wide">Profit Mass Trade Pro</span>
                     <span class="block text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">Control Center</span>
                 </span>
             </a>
@@ -158,7 +158,7 @@
         </main>
     </div>
 
-    @include('partials.orbitx-toasts')
+    @include('partials.profitmasstradepro-toasts')
 
     <script>
         (function () {

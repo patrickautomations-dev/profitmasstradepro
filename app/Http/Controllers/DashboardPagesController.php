@@ -33,7 +33,7 @@ class DashboardPagesController extends Controller
         }
 
         return view('dashboard.deposit', [
-            'user' => session('orbitx_user'),
+            'user' => session('profitmasstradepro_user'),
         ]);
     }
 
@@ -71,14 +71,14 @@ class DashboardPagesController extends Controller
             ]);
         }
 
-        $deposits = $request->session()->get('orbitx_deposits', []);
+        $deposits = $request->session()->get('profitmasstradepro_deposits', []);
         array_unshift($deposits, [
             'date' => now()->format('Y-m-d H:i:s'),
             'method' => $data['method'],
             'amount' => $amount,
             'status' => 'Pending',
         ]);
-        $request->session()->put('orbitx_deposits', $deposits);
+        $request->session()->put('profitmasstradepro_deposits', $deposits);
 
         return redirect()
             ->route('transactions.deposits')
@@ -92,7 +92,7 @@ class DashboardPagesController extends Controller
         }
 
         return view('dashboard.withdraw', [
-            'user' => session('orbitx_user'),
+            'user' => session('profitmasstradepro_user'),
             'available' => $this->wallet->balance(),
             'kycVerified' => $this->kycVerified(),
         ]);
@@ -148,7 +148,7 @@ class DashboardPagesController extends Controller
             ]);
         }
 
-        $withdrawals = $request->session()->get('orbitx_withdrawals', []);
+        $withdrawals = $request->session()->get('profitmasstradepro_withdrawals', []);
         array_unshift($withdrawals, [
             'date' => now()->format('Y-m-d H:i:s'),
             'method' => $data['method'],
@@ -157,7 +157,7 @@ class DashboardPagesController extends Controller
             'amount' => $amount,
             'status' => 'Pending',
         ]);
-        $request->session()->put('orbitx_withdrawals', $withdrawals);
+        $request->session()->put('profitmasstradepro_withdrawals', $withdrawals);
 
         return redirect()
             ->route('transactions.withdrawals')
@@ -171,7 +171,7 @@ class DashboardPagesController extends Controller
         }
 
         return view('dashboard.buy-crypto', [
-            'user' => session('orbitx_user'),
+            'user' => session('profitmasstradepro_user'),
             'kycVerified' => $this->kycVerified(),
         ]);
     }
@@ -192,7 +192,7 @@ class DashboardPagesController extends Controller
               : 0.0;
 
           return view('dashboard.stock-trading', [
-              'user' => session('orbitx_user'),
+              'user' => session('profitmasstradepro_user'),
               'available' => $this->wallet->balance(),
               'realizedPnl' => round($realizedStockPnl, 2),
               'kycVerified' => $this->kycVerified(),
@@ -424,7 +424,7 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        $user = session('orbitx_user');
+        $user = session('profitmasstradepro_user');
 
         return view('dashboard.trade', [
             'user' => $user,
@@ -512,7 +512,7 @@ class DashboardPagesController extends Controller
                 ]);
             }
 
-            $trades = $request->session()->get('orbitx_trades', []);
+            $trades = $request->session()->get('profitmasstradepro_trades', []);
             array_unshift($trades, [
                 'date' => now()->format('Y-m-d H:i:s'),
                 'symbol' => $data['symbol'],
@@ -529,7 +529,7 @@ class DashboardPagesController extends Controller
                 'stop_loss' => isset($data['stop_loss']) ? (float) $data['stop_loss'] : null,
                 'status' => 'Filled',
             ]);
-            $request->session()->put('orbitx_trades', array_slice($trades, 0, 50));
+            $request->session()->put('profitmasstradepro_trades', array_slice($trades, 0, 50));
 
             return redirect()
                 ->route('trade')
@@ -590,7 +590,7 @@ class DashboardPagesController extends Controller
             ]);
         }
 
-        $trades = $request->session()->get('orbitx_trades', []);
+        $trades = $request->session()->get('profitmasstradepro_trades', []);
         array_unshift($trades, [
             'date' => now()->format('Y-m-d H:i:s'),
             'symbol' => $data['symbol'],
@@ -609,7 +609,7 @@ class DashboardPagesController extends Controller
             'status' => 'Filled',
         ]);
 
-        $request->session()->put('orbitx_trades', array_slice($trades, 0, 50));
+        $request->session()->put('profitmasstradepro_trades', array_slice($trades, 0, 50));
 
         return redirect()
             ->route('trade')
@@ -686,7 +686,7 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        $user = session('orbitx_user');
+        $user = session('profitmasstradepro_user');
 
         return view('dashboard.options', [
             'user' => $user,
@@ -695,7 +695,7 @@ class DashboardPagesController extends Controller
             'underlyings' => $this->optionUnderlyings(),
             'expiries' => $this->optionExpiries(),
             'positions' => $this->wallet->optionPositions(),
-            'orders' => session('orbitx_option_orders', []),
+            'orders' => session('profitmasstradepro_option_orders', []),
             'kycVerified' => $this->kycVerified(),
         ]);
     }
@@ -777,7 +777,7 @@ class DashboardPagesController extends Controller
             ]);
         }
 
-        $orders = $request->session()->get('orbitx_option_orders', []);
+        $orders = $request->session()->get('profitmasstradepro_option_orders', []);
         array_unshift($orders, [
             'date' => now()->format('Y-m-d H:i:s'),
             'side' => 'buy',
@@ -796,7 +796,7 @@ class DashboardPagesController extends Controller
             'status' => 'Filled',
         ]);
 
-        $request->session()->put('orbitx_option_orders', array_slice($orders, 0, 50));
+        $request->session()->put('profitmasstradepro_option_orders', array_slice($orders, 0, 50));
 
         return redirect()
             ->route('options')
@@ -867,7 +867,7 @@ class DashboardPagesController extends Controller
             ]);
         }
 
-        $orders = $request->session()->get('orbitx_option_orders', []);
+        $orders = $request->session()->get('profitmasstradepro_option_orders', []);
         array_unshift($orders, [
             'date' => now()->format('Y-m-d H:i:s'),
             'side' => 'sell',
@@ -886,7 +886,7 @@ class DashboardPagesController extends Controller
             'status' => 'Filled',
         ]);
 
-        $request->session()->put('orbitx_option_orders', array_slice($orders, 0, 50));
+        $request->session()->put('profitmasstradepro_option_orders', array_slice($orders, 0, 50));
 
         return redirect()
             ->route('options')
@@ -908,7 +908,7 @@ class DashboardPagesController extends Controller
                 'amount' => (float) $deposit->amount,
                 'status' => $deposit->status,
             ])->all()
-            : session('orbitx_deposits', []);
+            : session('profitmasstradepro_deposits', []);
 
         $withdrawals = $user
             ? $user->withdrawals()->latest()->get()->map(fn (Withdrawal $withdrawal) => [
@@ -919,14 +919,14 @@ class DashboardPagesController extends Controller
                 'amount' => (float) $withdrawal->amount,
                 'status' => $withdrawal->status,
             ])->all()
-            : session('orbitx_withdrawals', []);
+            : session('profitmasstradepro_withdrawals', []);
 
         return view('dashboard.transactions', [
-            'user' => session('orbitx_user'),
+            'user' => session('profitmasstradepro_user'),
             'tab' => $request->route('tab', 'deposits'),
             'deposits' => $deposits,
             'withdrawals' => $withdrawals,
-            'investments' => session('orbitx_investments', []),
+            'investments' => session('profitmasstradepro_investments', []),
             'earnings' => $this->earningsFor($user),
         ]);
     }
@@ -934,7 +934,7 @@ class DashboardPagesController extends Controller
     private function earningsFor(?User $user): array
     {
         if (! $user) {
-            return session('orbitx_earnings', []);
+            return session('profitmasstradepro_earnings', []);
         }
 
         $trades = $user->trades()
@@ -1016,7 +1016,7 @@ class DashboardPagesController extends Controller
         $user = $this->currentUser();
 
         return view('dashboard.kyc-status', [
-            'user' => session('orbitx_user'),
+            'user' => session('profitmasstradepro_user'),
             'kyc' => $this->kycFor($user),
         ]);
     }
@@ -1036,7 +1036,7 @@ class DashboardPagesController extends Controller
         }
 
         return view('dashboard.kyc-form', [
-            'user' => session('orbitx_user'),
+            'user' => session('profitmasstradepro_user'),
             'kyc' => $this->kycFor($user),
         ]);
     }
@@ -1103,7 +1103,7 @@ class DashboardPagesController extends Controller
                 'document_type' => $data['document_type'],
             ]);
         } else {
-            $request->session()->put('orbitx_kyc', [
+            $request->session()->put('profitmasstradepro_kyc', [
                 ...$details,
                 'status' => 'pending',
                 'document_type' => $data['document_type'],
@@ -1122,7 +1122,7 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
-        $user = session('orbitx_user');
+        $user = session('profitmasstradepro_user');
 
         return view('dashboard.profile', [
             'user' => $user,
@@ -1141,11 +1141,11 @@ class DashboardPagesController extends Controller
             'country' => ['required', 'string', 'max:100'],
         ]);
 
-        $user = session('orbitx_user');
+        $user = session('profitmasstradepro_user');
         $user['name'] = $data['name'];
         $user['country'] = $data['country'];
 
-        $request->session()->put('orbitx_user', $user);
+        $request->session()->put('profitmasstradepro_user', $user);
 
         $record = User::where('email', $user['email'])->first();
         $record?->update([
@@ -1174,7 +1174,7 @@ class DashboardPagesController extends Controller
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        $user = session('orbitx_user');
+        $user = session('profitmasstradepro_user');
         $record = User::where('email', $user['email'])->first();
 
         if (! $record) {
@@ -1235,7 +1235,7 @@ class DashboardPagesController extends Controller
 
     private function currentUser(): ?User
     {
-        $email = session('orbitx_user.email');
+        $email = session('profitmasstradepro_user.email');
 
         return $email ? User::where('email', $email)->first() : null;
     }
@@ -1303,7 +1303,7 @@ class DashboardPagesController extends Controller
         $user = $this->currentUser();
 
         if (! $user) {
-            return session('orbitx_trades', []);
+            return session('profitmasstradepro_trades', []);
         }
 
         return $user->trades()
@@ -1326,7 +1326,7 @@ class DashboardPagesController extends Controller
     private function kycFor(?User $user): array
     {
         if (! $user) {
-            return session('orbitx_kyc', ['status' => 'not_submitted']);
+            return session('profitmasstradepro_kyc', ['status' => 'not_submitted']);
         }
 
         return $user->kycSummary();
@@ -1334,12 +1334,12 @@ class DashboardPagesController extends Controller
 
     private function syncKycSession(User $user): void
     {
-        session(['orbitx_kyc' => $this->kycFor($user)]);
+        session(['profitmasstradepro_kyc' => $this->kycFor($user)]);
     }
 
     private function kycVerified(): bool
     {
-        return session('orbitx_kyc.status', 'not_submitted') === 'verified';
+        return session('profitmasstradepro_kyc.status', 'not_submitted') === 'verified';
     }
 
     private function requireVerifiedKyc(string $action)
@@ -1357,7 +1357,7 @@ class DashboardPagesController extends Controller
 
     private function guard()
     {
-        if (! session('orbitx_user')) {
+        if (! session('profitmasstradepro_user')) {
             return redirect()->route('login');
         }
 
@@ -1368,7 +1368,7 @@ class DashboardPagesController extends Controller
         $user = $this->currentUser();
 
         if (! $user) {
-            session()->forget(['orbitx_user', 'orbitx_kyc', 'onboarding.completed']);
+            session()->forget(['profitmasstradepro_user', 'profitmasstradepro_kyc', 'onboarding.completed']);
 
             return redirect()
                 ->route('login')
@@ -1376,7 +1376,7 @@ class DashboardPagesController extends Controller
         }
 
         if ($user->suspended_at) {
-            session()->forget(['orbitx_user', 'orbitx_kyc', 'onboarding.completed']);
+            session()->forget(['profitmasstradepro_user', 'profitmasstradepro_kyc', 'onboarding.completed']);
 
             return redirect()
                 ->route('login')

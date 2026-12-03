@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Options - OrbitX')
+@section('title', 'Options - Profit Mass Trade Pro')
 @section('breadcrumb', 'Options')
 
 @php
-    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+    $kycVerified = (bool) ($kycVerified ?? (session('profitmasstradepro_kyc.status') === 'verified'));
 @endphp
 
 @push('styles')
@@ -888,8 +888,8 @@
                 const mark = quoteForPosition(position);
 
                 if (!(mark > 0)) {
-                    if (typeof window.orbitxToast === 'function') {
-                        window.orbitxToast({ tone: 'error', title: 'Price unavailable', message: 'A model mark price is required before this option can be closed.' });
+                    if (typeof window.profitmasstradeproToast === 'function') {
+                        window.profitmasstradeproToast({ tone: 'error', title: 'Price unavailable', message: 'A model mark price is required before this option can be closed.' });
                     }
 
                     return;
@@ -921,8 +921,8 @@
 
                     const note = `This option order requires ${money(total)} including fees. Your available balance is ${money(available)}.`;
 
-                    if (typeof window.orbitxToast === 'function') {
-                        window.orbitxToast({ tone: 'error', title: 'Insufficient funds', message: note });
+                    if (typeof window.profitmasstradeproToast === 'function') {
+                        window.profitmasstradeproToast({ tone: 'error', title: 'Insufficient funds', message: note });
                     }
 
                     return;

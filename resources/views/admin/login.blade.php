@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Administrator Sign In - OrbitX</title>
+    <title>Administrator Sign In - Profit Mass Trade Pro</title>
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@
         <div class="relative w-full max-w-[430px]">
             <div class="mb-8 flex flex-col items-center text-center">
                 <span class="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d4af37]/35 bg-[#d4af37]/10 text-sm font-extrabold tracking-[0.18em] text-[#e7ce79]">OX</span>
-                <h1 class="mt-4 text-[26px] font-semibold tracking-tight text-[#f7f3e7]">OrbitX Control</h1>
+                <h1 class="mt-4 text-[26px] font-semibold tracking-tight text-[#f7f3e7]">Profit Mass Trade Pro Control</h1>
                 <p class="mt-1.5 text-xs text-white/40">Administrator access to users, trades and treasury activity.</p>
             </div>
 
@@ -70,7 +70,7 @@
                             <label for="email" class="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">Administrator email</label>
                             <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3 transition focus-within:border-[#d4af37]/45 focus-within:bg-black/30">
                                 <i data-lucide="mail" class="h-4 w-4 shrink-0 text-white/35"></i>
-                                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="admin@orbitx.test" class="w-full border-0 bg-transparent p-0 text-sm text-white placeholder-white/25 outline-none focus:ring-0">
+                                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="admin@profitmasstradepro.test" class="w-full border-0 bg-transparent p-0 text-sm text-white placeholder-white/25 outline-none focus:ring-0">
                             </div>
                             @error('email')
                                 <p class="mt-2 text-[11px] text-red-300">{{ $message }}</p>
@@ -99,14 +99,14 @@
             <div class="mt-6 flex items-center justify-between text-[11px] text-white/35">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 transition hover:text-white/70">
                     <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
-                    Back to OrbitX
+                    Back to Profit Mass Trade Pro
                 </a>
                 <a href="{{ route('login') }}" class="transition hover:text-white/70">Member sign in</a>
             </div>
         </div>
     </div>
 
-    @include('partials.orbitx-toasts')
+    @include('partials.profitmasstradepro-toasts')
 
     <script>
         if (window.lucide) {

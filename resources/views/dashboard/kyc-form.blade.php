@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'KYC Verification - OrbitX')
+@section('title', 'KYC Verification - Profit Mass Trade Pro')
 @section('breadcrumb', 'Submit KYC')
 
 @php

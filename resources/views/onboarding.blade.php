@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Set Up Your Account - OrbitX</title>
+    <title>Set Up Your Account - Profit Mass Trade Pro</title>
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,8 +19,8 @@
         <div class="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
             <div class="w-full max-w-xl">
                 <a href="/" class="mb-10 flex items-center gap-1">
-                    <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="OrbitX" class="h-10 w-auto">
-                    <span class="text-xl font-semibold text-gray-900">RBITX</span>
+                    <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="Profit Mass Trade Pro" class="h-10 w-auto">
+                    <span class="text-xl font-semibold text-gray-900">Profit Mass Trade Pro</span>
                 </a>
 
                 <div class="mb-8">
@@ -96,7 +96,7 @@
 
                     <div id="minWarning" class="mt-5 hidden flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                         <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 flex-shrink-0"></i>
-                        <span>The minimum deposit for trading with OrbitX is $3,000.</span>
+                        <span>The minimum deposit for trading with Profit Mass Trade Pro is $3,000.</span>
                     </div>
 
                     <form action="{{ route('onboarding.amount') }}" method="POST" class="mt-6">
@@ -116,7 +116,7 @@
                             @endforeach
                         </div>
 
-                        <p class="mt-3 text-xs text-gray-500">The minimum deposit for trading with OrbitX is $3,000.</p>
+                        <p class="mt-3 text-xs text-gray-500">The minimum deposit for trading with Profit Mass Trade Pro is $3,000.</p>
 
                         <div class="mt-7 flex items-center gap-3">
                             <button type="submit" form="onboarding-back-form" class="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
@@ -136,7 +136,7 @@
         </div>
 
         <div class="relative hidden overflow-hidden lg:block">
-            <img src="{{ asset('images/crowdstreet-cta-bg.jpg') }}" alt="OrbitX" class="h-full w-full object-cover">
+            <img src="{{ asset('images/crowdstreet-cta-bg.jpg') }}" alt="Profit Mass Trade Pro" class="h-full w-full object-cover">
             <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.8) 100%);"></div>
             <div class="absolute top-8 right-8 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 backdrop-blur-md">
                 <span class="relative flex h-2 w-2">
@@ -147,7 +147,7 @@
             </div>
             <div class="absolute inset-x-0 bottom-0 p-12 text-white xl:p-16">
                 <div class="max-w-xl">
-                    <p class="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-white/60">OrbitX Onboarding</p>
+                    <p class="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-white/60">Profit Mass Trade Pro Onboarding</p>
                     <h2 class="text-4xl font-semibold leading-[1.1] xl:text-5xl">Set your course.<br>Trade with intent.</h2>
                     <p class="mt-5 max-w-md text-base leading-relaxed text-white/75">Tell us what you want to trade and how much you plan to invest. We'll tailor your dashboard around it.</p>
                     <div class="mt-8 flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">

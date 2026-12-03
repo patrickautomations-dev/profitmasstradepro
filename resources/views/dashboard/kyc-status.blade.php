@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'KYC Status - OrbitX')
+@section('title', 'KYC Status - Profit Mass Trade Pro')
 @section('breadcrumb', 'KYC Verification')
 
 @php
@@ -155,7 +155,7 @@
 
         <div class="rounded-xl border border-gray-200 bg-gray-50 p-5">
             <p class="text-sm font-semibold text-gray-900">Why verification is required</p>
-            <p class="mt-1 text-sm leading-relaxed text-gray-600">KYC protects your account and helps OrbitX comply with anti-money-laundering regulations. Verified accounts can withdraw funds and access higher limits.</p>
+            <p class="mt-1 text-sm leading-relaxed text-gray-600">KYC protects your account and helps Profit Mass Trade Pro comply with anti-money-laundering regulations. Verified accounts can withdraw funds and access higher limits.</p>
         </div>
     </div>
 @endsection

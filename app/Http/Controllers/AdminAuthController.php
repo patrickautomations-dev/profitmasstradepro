@@ -12,8 +12,8 @@ class AdminAuthController extends Controller
 {
     public function showLogin(Request $request)
     {
-        if ($request->session()->has('orbitx_user')) {
-            $request->session()->forget('orbitx_admin');
+        if ($request->session()->has('profitmasstradepro_user')) {
+            $request->session()->forget('profitmasstradepro_admin');
 
             return view('admin.login', [
                 'error' => 'Sign out of your member account before signing in as an administrator.',
@@ -30,7 +30,7 @@ class AdminAuthController extends Controller
 
     public function login(Request $request)
     {
-        if ($request->session()->has('orbitx_user')) {
+        if ($request->session()->has('profitmasstradepro_user')) {
             throw ValidationException::withMessages([
                 'email' => 'Sign out of your member account before signing in as an administrator.',
             ]);
@@ -53,7 +53,7 @@ class AdminAuthController extends Controller
         }
 
         $request->session()->regenerate();
-        $request->session()->put('orbitx_admin', [
+        $request->session()->put('profitmasstradepro_admin', [
             'id' => $admin->id,
             'name' => $admin->name,
             'email' => $admin->email,
@@ -64,7 +64,7 @@ class AdminAuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->session()->forget('orbitx_admin');
+        $request->session()->forget('profitmasstradepro_admin');
         $request->session()->regenerateToken();
 
         return redirect()
@@ -97,7 +97,7 @@ class AdminAuthController extends Controller
 
     private function adminFromSession(): ?User
     {
-        $adminId = session('orbitx_admin.id');
+        $adminId = session('profitmasstradepro_admin.id');
 
         return $adminId
             ? User::whereKey($adminId)->where('is_admin', true)->first()

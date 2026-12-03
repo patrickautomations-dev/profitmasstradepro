@@ -26,8 +26,8 @@ class AdminDashboardTest extends TestCase
         parent::setUp();
 
         $this->admin = User::create([
-            'name' => 'OrbitX Administrator',
-            'email' => 'admin@orbitx.test',
+            'name' => 'Profit Mass Trade Pro Administrator',
+            'email' => 'admin@profitmasstradepro.test',
             'password' => 'password',
             'is_admin' => true,
         ]);
@@ -45,7 +45,7 @@ class AdminDashboardTest extends TestCase
     private function adminSession(): array
     {
         return [
-            'orbitx_admin' => [
+            'profitmasstradepro_admin' => [
                 'id' => $this->admin->id,
                 'name' => $this->admin->name,
                 'email' => $this->admin->email,
@@ -56,14 +56,14 @@ class AdminDashboardTest extends TestCase
     private function memberSession(): array
     {
         return [
-            'orbitx_user' => [
+            'profitmasstradepro_user' => [
                 'name' => $this->member->name,
                 'email' => $this->member->email,
                 'phone' => $this->member->phone,
                 'country' => $this->member->country,
             ],
             'onboarding.completed' => true,
-            'orbitx_kyc' => ['status' => $this->member->kyc_status],
+            'profitmasstradepro_kyc' => ['status' => $this->member->kyc_status],
         ];
     }
 
@@ -76,7 +76,7 @@ class AdminDashboardTest extends TestCase
     public function test_non_admin_accounts_cannot_access_the_control_center(): void
     {
         $this->withSession([
-            'orbitx_admin' => [
+            'profitmasstradepro_admin' => [
                 'id' => $this->member->id,
                 'name' => $this->member->name,
                 'email' => $this->member->email,
@@ -94,7 +94,7 @@ class AdminDashboardTest extends TestCase
             'password' => 'password',
         ])
             ->assertRedirect(route('admin.dashboard'))
-            ->assertSessionHas('orbitx_admin.id', $this->admin->id);
+            ->assertSessionHas('profitmasstradepro_admin.id', $this->admin->id);
 
         $this->get('/admin')
             ->assertOk()
@@ -121,7 +121,7 @@ class AdminDashboardTest extends TestCase
             'password' => 'secret123',
         ])
             ->assertRedirect(route('admin.dashboard'))
-            ->assertSessionHas('orbitx_admin.id', $this->member->id);
+            ->assertSessionHas('profitmasstradepro_admin.id', $this->member->id);
 
         $this->assertTrue($this->member->fresh()->is_admin);
 
@@ -150,7 +150,7 @@ class AdminDashboardTest extends TestCase
                 'password' => 'password',
             ])
             ->assertSessionHasErrors('email')
-            ->assertSessionMissing('orbitx_admin');
+            ->assertSessionMissing('profitmasstradepro_admin');
     }
 
     public function test_member_sessions_cannot_access_the_admin_area(): void
@@ -159,7 +159,7 @@ class AdminDashboardTest extends TestCase
             ->get('/admin')
             ->assertRedirect(route('admin.login'))
             ->assertSessionHas('error')
-            ->assertSessionMissing('orbitx_admin');
+            ->assertSessionMissing('profitmasstradepro_admin');
     }
 
     public function test_signing_in_as_a_member_ends_the_administrator_session(): void
@@ -170,8 +170,8 @@ class AdminDashboardTest extends TestCase
                 'password' => 'secret123',
             ])
             ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('orbitx_user.email', $this->member->email)
-            ->assertSessionMissing('orbitx_admin');
+            ->assertSessionHas('profitmasstradepro_user.email', $this->member->email)
+            ->assertSessionMissing('profitmasstradepro_admin');
     }
 
     public function test_administrators_can_see_all_member_activity(): void
@@ -415,14 +415,14 @@ class AdminDashboardTest extends TestCase
         $this->assertNull($this->member->kyc_celebrated_at);
 
         $this->withSession([
-            'orbitx_user' => [
+            'profitmasstradepro_user' => [
                 'name' => $this->member->name,
                 'email' => $this->member->email,
                 'phone' => $this->member->phone,
                 'country' => $this->member->country,
             ],
             'onboarding.completed' => true,
-            'orbitx_kyc' => $this->member->kycSummary(),
+            'profitmasstradepro_kyc' => $this->member->kycSummary(),
         ])
             ->get('/dashboard')
             ->assertOk()
@@ -520,13 +520,13 @@ class AdminDashboardTest extends TestCase
             'password' => 'secret123',
         ])
             ->assertSessionHasErrors('email')
-            ->assertSessionMissing('orbitx_user');
+            ->assertSessionMissing('profitmasstradepro_user');
 
         $this->withSession($this->memberSession())
             ->get('/dashboard')
             ->assertRedirect(route('login'))
             ->assertSessionHas('error')
-            ->assertSessionMissing('orbitx_user');
+            ->assertSessionMissing('profitmasstradepro_user');
 
         $this->withSession($this->adminSession())
             ->from('/admin/users/'.$this->member->id)

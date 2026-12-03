@@ -6,8 +6,8 @@
     
     <div class="space-y-8">
         <div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-2">What is OrbitX?</h2>
-            <p class="text-gray-600">OrbitX is a platform providing accredited investors direct access to digital asset investment opportunities.</p>
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">What is Profit Mass Trade Pro?</h2>
+            <p class="text-gray-600">Profit Mass Trade Pro is a platform providing accredited investors direct access to digital asset investment opportunities.</p>
         </div>
         <div>
             <h2 class="text-xl font-semibold text-gray-900 mb-2">Who can invest?</h2>

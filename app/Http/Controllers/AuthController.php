@@ -35,27 +35,27 @@ class AuthController extends Controller
             ]);
         }
 
-        $request->session()->put('orbitx_user', [
+        $request->session()->put('profitmasstradepro_user', [
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
             'country' => $user->country,
         ]);
 
-        $request->session()->put('orbitx_kyc', $user->kycSummary());
+        $request->session()->put('profitmasstradepro_kyc', $user->kycSummary());
 
         $request->session()->forget([
             'onboarding.trade_type',
             'onboarding.amount',
-            'orbitx_wallet_balance',
-            'orbitx_positions',
-            'orbitx_option_positions',
-            'orbitx_positions_restored',
-            'orbitx_option_positions_restored',
-            'orbitx_realized_pnl',
-            'orbitx_trades',
-            'orbitx_option_orders',
-            'orbitx_admin',
+            'profitmasstradepro_wallet_balance',
+            'profitmasstradepro_positions',
+            'profitmasstradepro_option_positions',
+            'profitmasstradepro_positions_restored',
+            'profitmasstradepro_option_positions_restored',
+            'profitmasstradepro_realized_pnl',
+            'profitmasstradepro_trades',
+            'profitmasstradepro_option_orders',
+            'profitmasstradepro_admin',
         ]);
 
         $request->session()->put('onboarding.completed', true);
@@ -103,18 +103,18 @@ class AuthController extends Controller
             'password' => $data['password'],
         ]);
 
-        $this->activities->log($user, 'account.create', 'Created an OrbitX account', [
+        $this->activities->log($user, 'account.create', 'Created a Profit Mass Trade Pro account', [
             'country' => $data['country'],
         ]);
 
-        $request->session()->put('orbitx_user', [
+        $request->session()->put('profitmasstradepro_user', [
             'name' => $name,
             'email' => $data['email'],
             'phone' => trim($data['phone_code'].' '.$localPhone),
             'country' => $data['country'],
         ]);
 
-        $request->session()->put('orbitx_kyc', [
+        $request->session()->put('profitmasstradepro_kyc', [
             'status' => 'not_submitted',
         ]);
 
@@ -122,15 +122,15 @@ class AuthController extends Controller
             'onboarding.trade_type',
             'onboarding.amount',
             'onboarding.completed',
-            'orbitx_wallet_balance',
-            'orbitx_positions',
-            'orbitx_option_positions',
-            'orbitx_positions_restored',
-            'orbitx_option_positions_restored',
-            'orbitx_realized_pnl',
-            'orbitx_trades',
-            'orbitx_option_orders',
-            'orbitx_admin',
+            'profitmasstradepro_wallet_balance',
+            'profitmasstradepro_positions',
+            'profitmasstradepro_option_positions',
+            'profitmasstradepro_positions_restored',
+            'profitmasstradepro_option_positions_restored',
+            'profitmasstradepro_realized_pnl',
+            'profitmasstradepro_trades',
+            'profitmasstradepro_option_orders',
+            'profitmasstradepro_admin',
         ]);
 
         return redirect()->route('onboarding');
@@ -138,7 +138,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $user = User::where('email', session('orbitx_user.email'))->first();
+        $user = User::where('email', session('profitmasstradepro_user.email'))->first();
 
         $this->activities->log($user, 'auth.logout', 'Signed out of the dashboard');
 

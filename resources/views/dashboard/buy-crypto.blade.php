@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Buy Crypto - OrbitX')
+@section('title', 'Buy Crypto - Profit Mass Trade Pro')
 @section('breadcrumb', 'Buy Crypto')
 
 @php
-    $kycVerified = (bool) ($kycVerified ?? (session('orbitx_kyc.status') === 'verified'));
+    $kycVerified = (bool) ($kycVerified ?? (session('profitmasstradepro_kyc.status') === 'verified'));
     $platforms = [
         [
             'id' => 'moonpay',
@@ -176,7 +176,7 @@
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="badge-dollar-sign" class="h-5 w-5"></i></span>
                 <h3 class="mt-3 text-sm font-semibold text-gray-900">Transparent pricing</h3>
-                <p class="mt-1 text-sm leading-relaxed text-gray-600">See provider fees before you confirm. No hidden OrbitX markup.</p>
+                <p class="mt-1 text-sm leading-relaxed text-gray-600">See provider fees before you confirm. No hidden Profit Mass Trade Pro markup.</p>
             </div>
         </div>
 
@@ -201,7 +201,7 @@
                     <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#256A46] text-xs font-bold text-white">3</span>
                     <div>
                         <p class="text-sm font-semibold text-gray-900">Receive your crypto</p>
-                        <p class="mt-1 text-sm text-gray-600">Your assets are delivered directly to your OrbitX wallet address.</p>
+                        <p class="mt-1 text-sm text-gray-600">Your assets are delivered directly to your Profit Mass Trade Pro wallet address.</p>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Deposit - OrbitX')
+@section('title', 'Deposit - Profit Mass Trade Pro')
 @section('breadcrumb', 'Deposit Funds')
 
 @php
@@ -12,7 +12,7 @@
             'rate' => 0.0000149,
             'symbol' => 'BTC',
             'logo' => asset('images/crypto/btc.png'),
-            'address' => 'bc1qorbitxdemo0wallet0address0preview000000',
+            'address' => 'bc1qprofitmasstradeprodemo0wallet0address0preview000000',
         ],
         [
             'id' => 'XRPL',
@@ -21,7 +21,7 @@
             'rate' => 1.6,
             'symbol' => 'XRP',
             'logo' => null,
-            'address' => 'rOrbitXDemoWalletAddressPreview000000',
+            'address' => 'rprofitmasstradeproDemoWalletAddressPreview000000',
         ],
         [
             'id' => 'ETH',
@@ -30,7 +30,7 @@
             'rate' => 0.000287,
             'symbol' => 'ETH',
             'logo' => asset('images/crypto/eth.png'),
-            'address' => '0xOrbitXDemoWalletAddressPreview0000000000',
+            'address' => '0xprofitmasstradeproDemoWalletAddressPreview0000000000',
         ],
         [
             'id' => 'USDT',
@@ -39,7 +39,7 @@
             'rate' => 1,
             'symbol' => 'USDT',
             'logo' => asset('images/crypto/usdt-tron.jfif'),
-            'address' => 'TOrbitXDemoWalletAddressPreview00000000',
+            'address' => 'TprofitmasstradeproDemoWalletAddressPreview00000000',
         ],
         [
             'id' => 'USDT_ERC20',
@@ -48,7 +48,7 @@
             'rate' => 1,
             'symbol' => 'USDT',
             'logo' => asset('images/crypto/eth.png'),
-            'address' => '0xOrbitXDemoWalletAddressPreview0000000001',
+            'address' => '0xprofitmasstradeproDemoWalletAddressPreview0000000001',
         ],
         [
             'id' => 'SOL',
@@ -57,7 +57,7 @@
             'rate' => 0.0055,
             'symbol' => 'SOL',
             'logo' => asset('images/crypto/solana.jfif'),
-            'address' => 'OrbitXDemoWalletAddressPreview111111111111',
+            'address' => 'profitmasstradeproDemoWalletAddressPreview111111111111',
         ],
     ];
 @endphp

@@ -10,15 +10,15 @@ use Illuminate\Support\Str;
 
 class TradingWallet
 {
-    private const BALANCE_KEY = 'orbitx_wallet_balance';
+    private const BALANCE_KEY = 'profitmasstradepro_wallet_balance';
 
-    private const POSITIONS_KEY = 'orbitx_positions';
+    private const POSITIONS_KEY = 'profitmasstradepro_positions';
 
-    private const OPTION_POSITIONS_KEY = 'orbitx_option_positions';
+    private const OPTION_POSITIONS_KEY = 'profitmasstradepro_option_positions';
 
-    private const STOCK_POSITIONS_KEY = 'orbitx_stock_positions';
+    private const STOCK_POSITIONS_KEY = 'profitmasstradepro_stock_positions';
 
-    private const REALIZED_KEY = 'orbitx_realized_pnl';
+    private const REALIZED_KEY = 'profitmasstradepro_realized_pnl';
 
     public function balance(): float
     {
@@ -32,7 +32,7 @@ class TradingWallet
         }
 
         if (! session()->has(self::BALANCE_KEY)) {
-            session()->put(self::BALANCE_KEY, round((float) session('orbitx_user.balance', 0), 2));
+            session()->put(self::BALANCE_KEY, round((float) session('profitmasstradepro_user.balance', 0), 2));
         }
 
         return round((float) session(self::BALANCE_KEY, 0), 2);
@@ -124,11 +124,11 @@ class TradingWallet
             ->map(fn (TradingPosition $position) => $this->positionToArray($position))
             ->all();
 
-        if ($positions !== [] || session('orbitx_positions_restored')) {
+        if ($positions !== [] || session('profitmasstradepro_positions_restored')) {
             return $positions;
         }
 
-        session(['orbitx_positions_restored' => true]);
+        session(['profitmasstradepro_positions_restored' => true]);
 
         $positions = $this->rebuildCryptoPositions($user);
 
@@ -154,11 +154,11 @@ class TradingWallet
             ->map(fn (OptionPosition $position) => $this->optionPositionToArray($position))
             ->all();
 
-        if ($positions !== [] || session('orbitx_option_positions_restored')) {
+        if ($positions !== [] || session('profitmasstradepro_option_positions_restored')) {
             return $positions;
         }
 
-        session(['orbitx_option_positions_restored' => true]);
+        session(['profitmasstradepro_option_positions_restored' => true]);
 
         $positions = $this->rebuildOptionPositions($user);
 
@@ -184,11 +184,11 @@ class TradingWallet
             ->map(fn (StockPosition $position) => $this->stockPositionToArray($position))
             ->all();
 
-        if ($positions !== [] || session('orbitx_stock_positions_restored')) {
+        if ($positions !== [] || session('profitmasstradepro_stock_positions_restored')) {
             return $positions;
         }
 
-        session(['orbitx_stock_positions_restored' => true]);
+        session(['profitmasstradepro_stock_positions_restored' => true]);
 
         $positions = $this->rebuildStockPositions($user);
 
@@ -428,7 +428,7 @@ class TradingWallet
 
     private function currentUser(): ?User
     {
-        $email = session('orbitx_user.email');
+        $email = session('profitmasstradepro_user.email');
 
         return $email ? User::where('email', $email)->first() : null;
     }

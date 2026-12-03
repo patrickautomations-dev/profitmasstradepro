@@ -433,7 +433,7 @@ class AdminController extends Controller
 
     private function adminUser(): ?User
     {
-        $adminId = session('orbitx_admin.id');
+        $adminId = session('profitmasstradepro_admin.id');
 
         return $adminId ? User::whereKey($adminId)->where('is_admin', true)->first() : null;
     }

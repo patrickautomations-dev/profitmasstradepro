@@ -18,7 +18,7 @@ class OnboardingController extends Controller
 
     public function show()
     {
-        if (! session('orbitx_user')) {
+        if (! session('profitmasstradepro_user')) {
             return redirect()->route('login');
         }
 
@@ -35,7 +35,7 @@ class OnboardingController extends Controller
 
     public function saveTrade(Request $request)
     {
-        if (! session('orbitx_user')) {
+        if (! session('profitmasstradepro_user')) {
             return redirect()->route('login');
         }
 
@@ -51,7 +51,7 @@ class OnboardingController extends Controller
 
     public function saveAmount(Request $request)
     {
-        if (! session('orbitx_user')) {
+        if (! session('profitmasstradepro_user')) {
             return redirect()->route('login');
         }
 
@@ -64,7 +64,7 @@ class OnboardingController extends Controller
         ], [
             'amount.required' => 'Please enter the amount you intend to invest.',
             'amount.numeric' => 'Please enter a valid investment amount.',
-            'amount.min' => 'The minimum deposit for trading with OrbitX is $3,000.',
+            'amount.min' => 'The minimum deposit for trading with Profit Mass Trade Pro is $3,000.',
         ]);
 
         $request->session()->put('onboarding.amount', (float) $data['amount']);

@@ -22,7 +22,7 @@ class ExampleTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('property="og:image"', false)
-            ->assertSee('images/orbitx-share.png', false)
+            ->assertSee('images/profitmasstradepro-share.png', false)
             ->assertSee('property="og:title"', false)
             ->assertSee('favicon.ico', false);
     }
@@ -30,7 +30,7 @@ class ExampleTest extends TestCase
     public function test_the_homepage_navbar_shows_a_signed_in_user_menu(): void
     {
         $this->withSession([
-            'orbitx_user' => [
+            'profitmasstradepro_user' => [
                 'name' => 'Jane Doe',
                 'email' => 'jane@example.com',
             ],
@@ -46,6 +46,6 @@ class ExampleTest extends TestCase
     {
         $this->get('/this-page-does-not-exist')
             ->assertNotFound()
-            ->assertSee('This page drifted out of OrbitX.');
+            ->assertSee('This page drifted out of Profit Mass Trade Pro.');
     }
 }

@@ -11,7 +11,7 @@ class DashboardController extends Controller
 
     public function index()
     {
-        if (! session('orbitx_user')) {
+        if (! session('profitmasstradepro_user')) {
             return redirect()->route('login');
         }
 
@@ -19,11 +19,11 @@ class DashboardController extends Controller
             return redirect()->route('onboarding');
         }
 
-        $user = session('orbitx_user');
+        $user = session('profitmasstradepro_user');
         $record = User::where('email', $user['email'])->first();
 
         if (! $record) {
-            session()->forget(['orbitx_user', 'orbitx_kyc', 'onboarding.completed']);
+            session()->forget(['profitmasstradepro_user', 'profitmasstradepro_kyc', 'onboarding.completed']);
 
             return redirect()
                 ->route('login')
@@ -31,7 +31,7 @@ class DashboardController extends Controller
         }
 
         if ($record->suspended_at) {
-            session()->forget(['orbitx_user', 'orbitx_kyc', 'onboarding.completed']);
+            session()->forget(['profitmasstradepro_user', 'profitmasstradepro_kyc', 'onboarding.completed']);
 
             return redirect()
                 ->route('login')
@@ -39,7 +39,7 @@ class DashboardController extends Controller
         }
 
         if ($record) {
-            session(['orbitx_kyc' => $record->kycSummary()]);
+            session(['profitmasstradepro_kyc' => $record->kycSummary()]);
 
             if ($record->kyc_status === 'verified' && ! $record->kyc_celebrated_at) {
                 $record->forceFill(['kyc_celebrated_at' => now()])->save();

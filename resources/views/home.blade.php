@@ -10,7 +10,7 @@
         <div class="max-w-[1504px] mx-auto px-5 md:px-12">
             <div class="max-w-[1000px] flex flex-col items-start gap-6 md:gap-8">
                 <h1 class="text-[48px] leading-[54px] md:text-[72px] md:leading-[76px] font-normal text-white tracking-normal">
-                    OrbitX Ultimate Trading Machine*
+                    Profit Mass Trade Pro Ultimate Trading Machine*
                 </h1>
                 <p class="text-base leading-[21px] md:text-xl md:leading-7 text-white/90 max-w-3xl">
                     Trade CFDs on a wide range of instruments, including popular FX pairs, Futures, Indices, Metals, Energies and Shares. Experience the global markets at your fingertips.
@@ -172,7 +172,7 @@
                     </div>
                     <div class="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
                         <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                        <span class="truncate text-[11px] font-medium text-slate-500">orbitx.app/stock-trading</span>
+                        <span class="truncate text-[11px] font-medium text-slate-500">profitmasstradepro.app/stock-trading</span>
                     </div>
                     <span class="hidden items-center gap-1.5 rounded-full border border-[#a9842a]/30 bg-[#a9842a]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#a9842a] sm:flex">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#a9842a]"></span>
@@ -181,7 +181,7 @@
                 </div>
 
                 <div class="overflow-hidden rounded-md border border-slate-200 bg-slate-100">
-                    <video data-demo-video class="block h-auto w-full" muted loop playsinline preload="metadata" poster="{{ asset('videos/stock-trading-demo-poster.jpg') }}" aria-label="Screen recording of a member buying 25 NVDA shares on the OrbitX stock trading desk">
+                    <video data-demo-video class="block h-auto w-full" muted loop playsinline preload="metadata" poster="{{ asset('videos/stock-trading-demo-poster.jpg') }}" aria-label="Screen recording of a member buying 25 NVDA shares on the Profit Mass Trade Pro stock trading desk">
                         <source src="{{ asset('videos/stock-trading-demo-fast.mp4') }}" type="video/mp4">
                         Your browser does not support embedded video.
                     </video>
@@ -274,50 +274,50 @@
             'image' => 'images/screenshots/member-dashboard.jpg',
             'title' => 'Member dashboard',
             'caption' => 'Balances, portfolio performance and recent activity in a single, focused view.',
-            'path' => 'orbitx.app/dashboard',
-            'alt' => 'OrbitX member dashboard',
+            'path' => 'profitmasstradepro.app/dashboard',
+            'alt' => 'Profit Mass Trade Pro member dashboard',
         ],
         [
             'image' => 'images/screenshots/member-trade.jpg',
             'title' => 'Trading terminal',
             'caption' => 'Open, monitor and close crypto positions with live pricing and leverage controls.',
-            'path' => 'orbitx.app/trade',
-            'alt' => 'OrbitX crypto trading terminal',
+            'path' => 'profitmasstradepro.app/trade',
+            'alt' => 'Profit Mass Trade Pro crypto trading terminal',
         ],
         [
             'image' => 'images/screenshots/member-stocks.jpg',
             'title' => 'Stock trading',
             'caption' => 'Trade leading equities with live quotes, market orders and real-time position tracking.',
-            'path' => 'orbitx.app/stock-trading',
-            'alt' => 'OrbitX stock trading desk',
+            'path' => 'profitmasstradepro.app/stock-trading',
+            'alt' => 'Profit Mass Trade Pro stock trading desk',
         ],
         [
             'image' => 'images/screenshots/member-options.jpg',
             'title' => 'Options desk',
             'caption' => 'Build calls and puts across major underlyings with clear premium and risk visibility.',
-            'path' => 'orbitx.app/options',
-            'alt' => 'OrbitX options trading desk',
+            'path' => 'profitmasstradepro.app/options',
+            'alt' => 'Profit Mass Trade Pro options trading desk',
         ],
         [
             'image' => 'images/screenshots/member-buy-crypto.jpg',
             'title' => 'Buy crypto',
             'caption' => 'Purchase digital assets instantly with transparent pricing and immediate settlement.',
-            'path' => 'orbitx.app/buy-crypto',
-            'alt' => 'OrbitX buy crypto page',
+            'path' => 'profitmasstradepro.app/buy-crypto',
+            'alt' => 'Profit Mass Trade Pro buy crypto page',
         ],
         [
             'image' => 'images/screenshots/member-transactions.jpg',
             'title' => 'Transaction history',
             'caption' => 'A complete, auditable record of every deposit and withdrawal on your account.',
-            'path' => 'orbitx.app/transactions',
-            'alt' => 'OrbitX transaction history',
+            'path' => 'profitmasstradepro.app/transactions',
+            'alt' => 'Profit Mass Trade Pro transaction history',
         ],
         [
             'image' => 'images/screenshots/member-profile.jpg',
             'title' => 'Account & security',
             'caption' => 'Manage profile details, verification status and account security in one place.',
-            'path' => 'orbitx.app/profile',
-            'alt' => 'OrbitX account profile settings',
+            'path' => 'profitmasstradepro.app/profile',
+            'alt' => 'Profit Mass Trade Pro account profile settings',
         ],
     ];
 @endphp
@@ -332,7 +332,7 @@
                     One command center for every market.
                 </h2>
                 <p class="mt-4 text-lg leading-relaxed text-slate-600">
-                    From crypto and stocks to options and treasury, OrbitX gives your team the live visibility it needs to move with conviction.
+                    From crypto and stocks to options and treasury, Profit Mass Trade Pro gives your team the live visibility it needs to move with conviction.
                 </p>
             </div>
             <div class="flex items-center gap-2.5">
@@ -345,7 +345,7 @@
             </div>
         </div>
 
-        <div id="showcase" class="relative" tabindex="0" aria-roledescription="carousel" aria-label="OrbitX platform screenshots">
+        <div id="showcase" class="relative" tabindex="0" aria-roledescription="carousel" aria-label="Profit Mass Trade Pro platform screenshots">
             <div class="rounded-[26px] border border-slate-200 bg-white p-2 shadow-[0_30px_80px_rgba(15,23,42,0.12)] md:p-3">
                 <div class="flex items-center gap-3 px-2 pb-3 pt-1.5">
                     <div class="flex items-center gap-1.5 pl-1">
@@ -355,7 +355,7 @@
                     </div>
                     <div class="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
                         <svg class="h-3.5 w-3.5 shrink-0 text-[#256A46]/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 11c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM5 21v-2a7 7 0 0114 0v2"></path></svg>
-                        <span class="truncate text-[11px] font-medium text-slate-500" data-showcase-path>orbitx.app/dashboard</span>
+                        <span class="truncate text-[11px] font-medium text-slate-500" data-showcase-path>profitmasstradepro.app/dashboard</span>
                     </div>
                     <span class="hidden items-center gap-1.5 rounded-full border border-[#256A46]/20 bg-[#256A46]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#256A46] sm:flex">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#256A46]"></span>
@@ -551,7 +551,7 @@
                 Build a portfolio tailored to your financial goals, with options for generating yield, growing wealth, diversifying, and investing for the future of finance.
             </p>
             <a href="/invest" class="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition duration-200 hover:border-white/40 hover:bg-white/20">
-                Is OrbitX for you?
+                Is Profit Mass Trade Pro for you?
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5l5 5-5 5"></path>
                 </svg>
@@ -673,7 +673,7 @@
             More than 300,000 and counting.
         </h2>
         <p class="text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed">
-            Join the thousands of investors on OrbitX to discover and invest in digital asset opportunities across a range of categories.
+            Join the thousands of investors on Profit Mass Trade Pro to discover and invest in digital asset opportunities across a range of categories.
         </p>
         <a href="/sign-up" class="inline-block px-8 py-3.5 rounded-lg text-base font-medium transition-colors bg-white text-gray-900 hover:bg-gray-100">
             Join Now
@@ -686,18 +686,18 @@
     <div class="grid lg:grid-cols-2 gap-12">
         <div>
             <h2 class="text-3xl md:text-4xl font-semibold text-gray-900 mb-3 tracking-tight">Questions? 5 things to know.</h2>
-            <p class="text-gray-700">To learn more about OrbitX and digital asset investing, visit our <a href="/resources" class="underline hover:no-underline">resources</a>.</p>
+            <p class="text-gray-700">To learn more about Profit Mass Trade Pro and digital asset investing, visit our <a href="/resources" class="underline hover:no-underline">resources</a>.</p>
         </div>
         <div class="space-y-4">
             <details class="group border-b border-gray-300/50 pb-4 faq-item">
                 <summary class="flex justify-between items-center cursor-pointer list-none">
-                    <h3 class="text-lg font-semibold text-gray-900">What is OrbitX?</h3>
+                    <h3 class="text-lg font-semibold text-gray-900">What is Profit Mass Trade Pro?</h3>
                     <svg class="w-5 h-5 transition-transform duration-300 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </summary>
                 <div class="overflow-hidden faq-content">
-                    <p class="text-gray-700 leading-relaxed mt-3">OrbitX is a platform that provides accredited investors direct access to digital asset investment opportunities, including crypto funds, DeFi, blockchain infrastructure, Web3 ventures and more.</p>
+                    <p class="text-gray-700 leading-relaxed mt-3">Profit Mass Trade Pro is a platform that provides accredited investors direct access to digital asset investment opportunities, including crypto funds, DeFi, blockchain infrastructure, Web3 ventures and more.</p>
                 </div>
             </details>
             <details class="group border-b border-gray-300/50 pb-4 faq-item">
@@ -737,7 +737,7 @@
                     </svg>
                 </summary>
                 <div class="overflow-hidden faq-content">
-                    <p class="text-gray-700 leading-relaxed mt-3">OrbitX does not charge investors account fees. Review offering documents for specifics.</p>
+                    <p class="text-gray-700 leading-relaxed mt-3">Profit Mass Trade Pro does not charge investors account fees. Review offering documents for specifics.</p>
                 </div>
             </details>
             <details class="group border-b border-gray-300/50 pb-4 faq-item">
@@ -748,7 +748,7 @@
                     </svg>
                 </summary>
                 <div class="overflow-hidden faq-content">
-                    <p class="text-gray-700 leading-relaxed mt-3">OrbitX’s minimum investment is typically $3,000 but may be higher for certain offerings.</p>
+                    <p class="text-gray-700 leading-relaxed mt-3">Profit Mass Trade Pro’s minimum investment is typically $3,000 but may be higher for certain offerings.</p>
                 </div>
             </details>
         </div>

@@ -40,7 +40,7 @@ class DashboardPagesSmokeTest extends TestCase
     private function userSession(array $overrides = []): array
     {
         return array_merge([
-            'orbitx_user' => [
+            'profitmasstradepro_user' => [
                 'name' => $this->user->name,
                 'email' => $this->user->email,
                 'phone' => $this->user->phone,
@@ -48,8 +48,8 @@ class DashboardPagesSmokeTest extends TestCase
                 'created_at' => 'Oct 2026',
             ],
             'onboarding.completed' => true,
-            'orbitx_kyc' => ['status' => $this->user->kyc_status],
-            'orbitx_wallet_balance' => 100000,
+            'profitmasstradepro_kyc' => ['status' => $this->user->kyc_status],
+            'profitmasstradepro_wallet_balance' => 100000,
         ], $overrides);
     }
 
@@ -85,8 +85,8 @@ class DashboardPagesSmokeTest extends TestCase
             ->post('/deposit', ['method' => 'ETH', 'amount' => 5000])
             ->assertRedirect('/deposits-history')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance === 100000.0)
-            ->assertSessionHas('orbitx_deposits', fn (array $deposits) => $deposits[0]['status'] === 'Pending');
+            ->assertSessionHas('profitmasstradepro_wallet_balance', fn ($balance) => (float) $balance === 100000.0)
+            ->assertSessionHas('profitmasstradepro_deposits', fn (array $deposits) => $deposits[0]['status'] === 'Pending');
 
         $this->withSession($this->userSession())
             ->post('/withdraw', [
@@ -97,7 +97,7 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/withdrawals-history')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance === 98500.0);
+            ->assertSessionHas('profitmasstradepro_wallet_balance', fn ($balance) => (float) $balance === 98500.0);
 
         $this->assertDatabaseHas('deposits', [
             'user_id' => $this->user->id,
@@ -177,7 +177,7 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/options')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_option_orders', function (array $orders) {
+            ->assertSessionHas('profitmasstradepro_option_orders', function (array $orders) {
                 return count($orders) === 1
                     && $orders[0]['underlying'] === 'AAPL'
                     && $orders[0]['type'] === 'call'
@@ -272,7 +272,7 @@ class DashboardPagesSmokeTest extends TestCase
     {
         $this->user->update(['trading_balance' => 100]);
 
-        $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
+        $this->withSession($this->userSession(['profitmasstradepro_wallet_balance' => 100]))
             ->post('/stock-trading', [
                 'symbol' => 'AAPL',
                 'side' => 'buy',
@@ -286,7 +286,7 @@ class DashboardPagesSmokeTest extends TestCase
         $this->assertSame(0, StockPosition::count());
         $this->assertSame(100.0, (float) $this->user->fresh()->trading_balance);
 
-        $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
+        $this->withSession($this->userSession(['profitmasstradepro_wallet_balance' => 100]))
             ->post('/stock-trading', [
                 'symbol' => 'AAPL',
                 'side' => 'sell',
@@ -333,7 +333,7 @@ class DashboardPagesSmokeTest extends TestCase
     {
         $this->user->update(['trading_balance' => 100]);
 
-        $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
+        $this->withSession($this->userSession(['profitmasstradepro_wallet_balance' => 100]))
             ->post('/trade', [
                 'symbol' => 'BTC',
                 'market' => 'spot',
@@ -344,15 +344,15 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/trade')
             ->assertSessionHas('error')
-            ->assertSessionMissing('orbitx_trades')
-            ->assertSessionHas('orbitx_wallet_balance', 100);
+            ->assertSessionMissing('profitmasstradepro_trades')
+            ->assertSessionHas('profitmasstradepro_wallet_balance', 100);
     }
 
     public function test_option_order_requires_sufficient_balance(): void
     {
         $this->user->update(['trading_balance' => 100]);
 
-        $this->withSession($this->userSession(['orbitx_wallet_balance' => 100]))
+        $this->withSession($this->userSession(['profitmasstradepro_wallet_balance' => 100]))
             ->post('/options', [
                 'underlying' => 'AAPL',
                 'type' => 'call',
@@ -363,9 +363,9 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/options')
             ->assertSessionHas('error')
-            ->assertSessionMissing('orbitx_option_orders')
-            ->assertSessionMissing('orbitx_option_positions')
-            ->assertSessionHas('orbitx_wallet_balance', 100);
+            ->assertSessionMissing('profitmasstradepro_option_orders')
+            ->assertSessionMissing('profitmasstradepro_option_positions')
+            ->assertSessionHas('profitmasstradepro_wallet_balance', 100);
     }
 
     public function test_closing_a_trade_credits_realized_profit_and_returns_margin(): void
@@ -391,7 +391,7 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/trade')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance > 100000);
+            ->assertSessionHas('profitmasstradepro_wallet_balance', fn ($balance) => (float) $balance > 100000);
 
         $this->assertDatabaseMissing('trading_positions', [
             'user_id' => $this->user->id,
@@ -430,7 +430,7 @@ class DashboardPagesSmokeTest extends TestCase
             ])
             ->assertRedirect('/options')
             ->assertSessionHas('status')
-            ->assertSessionHas('orbitx_wallet_balance', fn ($balance) => (float) $balance > 100000);
+            ->assertSessionHas('profitmasstradepro_wallet_balance', fn ($balance) => (float) $balance > 100000);
 
         $this->assertDatabaseMissing('option_positions', [
             'user_id' => $this->user->id,

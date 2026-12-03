@@ -1,12 +1,12 @@
 @php
-    $kycStatus = session('orbitx_kyc.status', 'not_submitted');
+    $kycStatus = session('profitmasstradepro_kyc.status', 'not_submitted');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard - OrbitX</title>
+    <title>Dashboard - Profit Mass Trade Pro</title>
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,7 +83,7 @@
         <!-- Sidebar -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-[76px] flex-col items-center bg-[#256A46] py-5 md:flex">
             <a href="/" class="mb-7 flex h-11 w-11 items-center justify-center rounded-xl bg-white">
-                <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="OrbitX" class="h-7 w-7">
+                <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="Profit Mass Trade Pro" class="h-7 w-7">
             </a>
 
             <nav class="flex flex-1 flex-col items-center gap-2">
@@ -143,8 +143,8 @@
                             <i data-lucide="menu" class="h-5 w-5"></i>
                         </button>
                         <a href="/" class="flex items-center gap-2">
-                            <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="OrbitX" class="h-9 w-auto">
-                            <span class="text-lg font-semibold text-gray-900">OrbitX</span>
+                            <img src="{{ asset('images/logoipsum-custom-logo.svg') }}" alt="Profit Mass Trade Pro" class="h-9 w-auto">
+                            <span class="text-lg font-semibold text-gray-900">Profit Mass Trade Pro</span>
                         </a>
                     </div>
 
@@ -495,7 +495,7 @@
 
             <footer class="border-t border-gray-200 px-4 py-6 md:px-8">
                 <div class="mx-auto flex max-w-[1400px] flex-col gap-2 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between">
-                    <p>&copy; 2026 OrbitX. All rights reserved.</p>
+                    <p>&copy; 2026 Profit Mass Trade Pro. All rights reserved.</p>
                     <p>Need help? <a href="/contact" class="font-medium text-[#256A46] hover:underline">Contact support</a></p>
                 </div>
             </footer>
@@ -563,6 +563,6 @@
             });
         });
     </script>
-    @include('partials.orbitx-toasts')
+    @include('partials.profitmasstradepro-toasts')
 </body>
 </html>

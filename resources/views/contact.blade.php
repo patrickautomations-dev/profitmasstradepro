@@ -10,7 +10,7 @@
     <div class="space-y-6">
         <div>
             <h3 class="text-lg font-semibold text-gray-900 mb-2">General Inquiries</h3>
-            <p class="text-gray-600">Email: support@orbitx.com</p>
+            <p class="text-gray-600">Email: support@profitmasstradepro.com</p>
         </div>
     </div>
 </div>
