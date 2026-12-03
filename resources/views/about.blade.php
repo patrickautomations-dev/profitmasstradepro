@@ -126,7 +126,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 @foreach ([
                     ['value' => '300,000+', 'label' => 'investors learning and investing with us'],
-                    ['value' => '$3,000', 'label' => 'typical minimum for selected offerings'],
+                    ['value' => '$500', 'label' => 'typical minimum for selected offerings'],
                     ['value' => '24/7', 'label' => 'market access from one dashboard'],
                     ['value' => '1', 'label' => 'account for research, allocation and tracking'],
                 ] as $stat)

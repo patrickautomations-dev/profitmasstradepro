@@ -748,7 +748,7 @@
                     </svg>
                 </summary>
                 <div class="overflow-hidden faq-content">
-                    <p class="text-gray-700 leading-relaxed mt-3">Profit Mass Trade Pro’s minimum investment is typically $3,000 but may be higher for certain offerings.</p>
+                    <p class="text-gray-700 leading-relaxed mt-3">Profit Mass Trade Pro’s minimum investment is typically $500 but may be higher for certain offerings.</p>
                 </div>
             </details>
         </div>

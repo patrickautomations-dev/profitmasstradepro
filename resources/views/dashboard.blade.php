@@ -292,7 +292,7 @@
                             <div class="mt-6 grid grid-cols-2 gap-4">
                                 <div>
                                     <p class="text-sm text-white/60">Minimum Deposit</p>
-                                    <p class="mt-1 text-lg font-semibold">$3,000</p>
+                                    <p class="mt-1 text-lg font-semibold">$500</p>
                                 </div>
                                 <div>
                                     <p class="text-sm text-white/60">Minimum Withdrawal</p>

@@ -96,7 +96,7 @@
 
                     <div id="minWarning" class="mt-5 hidden flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                         <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 flex-shrink-0"></i>
-                        <span>The minimum deposit for trading with Profit Mass Trade Pro is $3,000.</span>
+                        <span>The minimum deposit for trading with Profit Mass Trade Pro is $500.</span>
                     </div>
 
                     <form action="{{ route('onboarding.amount') }}" method="POST" class="mt-6">
@@ -104,19 +104,19 @@
                         <label for="amount" class="mb-2 block text-sm font-medium text-gray-900">Investment amount (USD)</label>
                         <div class="relative">
                             <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-medium text-gray-400">$</span>
-                            <input id="amount" name="amount" type="number" min="0" step="100" inputmode="decimal" value="{{ old('amount') }}" placeholder="3,000" required
+                            <input id="amount" name="amount" type="number" min="0" step="100" inputmode="decimal" value="{{ old('amount') }}" placeholder="500" required
                                 class="w-full rounded-lg border border-gray-300 bg-white py-3 pl-9 pr-4 text-lg font-semibold text-gray-900 focus:border-[#256A46] focus:outline-none focus:ring-2 focus:ring-[#256A46]/20">
                         </div>
 
                         <div class="mt-3 grid grid-cols-4 gap-2">
-                            @foreach ([3000, 5000, 10000, 25000] as $quickAmount)
+                            @foreach ([500, 1000, 5000, 10000] as $quickAmount)
                                 <button type="button" data-amount="{{ $quickAmount }}" class="amount-chip rounded-lg border border-gray-300 bg-white px-2 py-2 text-xs font-semibold text-gray-700 transition hover:border-[#256A46] hover:text-[#256A46]">
                                     ${{ number_format($quickAmount) }}
                                 </button>
                             @endforeach
                         </div>
 
-                        <p class="mt-3 text-xs text-gray-500">The minimum deposit for trading with Profit Mass Trade Pro is $3,000.</p>
+                        <p class="mt-3 text-xs text-gray-500">The minimum deposit for trading with Profit Mass Trade Pro is $500.</p>
 
                         <div class="mt-7 flex items-center gap-3">
                             <button type="submit" form="onboarding-back-form" class="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
@@ -154,7 +154,7 @@
                         <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#80EAD4]">
                             <i data-lucide="shield-check" class="h-5 w-5"></i>
                         </span>
-                        <p class="text-sm leading-relaxed text-white/80">Minimum deposit to start trading is <span class="font-semibold text-white">$3,000</span>.</p>
+                        <p class="text-sm leading-relaxed text-white/80">Minimum deposit to start trading is <span class="font-semibold text-white">$500</span>.</p>
                     </div>
                 </div>
             </div>
@@ -171,7 +171,7 @@
             function checkAmount() {
                 if (!amountInput || !warning) return;
                 const value = parseFloat(amountInput.value || '0');
-                const showWarning = amountInput.value !== '' && value > 0 && value < 3000;
+                const showWarning = amountInput.value !== '' && value > 0 && value < 500;
                 warning.classList.toggle('hidden', !showWarning);
             }
 

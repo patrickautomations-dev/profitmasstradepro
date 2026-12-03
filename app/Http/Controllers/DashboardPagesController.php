@@ -45,10 +45,10 @@ class DashboardPagesController extends Controller
 
         $data = $request->validate([
             'method' => ['required', 'string', 'in:BTC,XRPL,ETH,USDT,USDT_ERC20,SOL'],
-            'amount' => ['required', 'numeric', 'min:3000', 'max:100000'],
+            'amount' => ['required', 'numeric', 'min:500', 'max:100000'],
             'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ], [
-            'amount.min' => 'The minimum deposit is $3,000.',
+            'amount.min' => 'The minimum deposit is $500.',
             'amount.max' => 'The maximum deposit is $100,000.',
         ]);
 

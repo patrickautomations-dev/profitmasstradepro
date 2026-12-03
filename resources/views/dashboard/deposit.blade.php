@@ -118,10 +118,10 @@
 
                 <div class="mt-6">
                     <label for="depositAmount" class="mb-1.5 block text-sm font-medium text-gray-900">Amount (USD)</label>
-                    <input id="depositAmount" name="amount" type="number" min="3,000" max="100000" step="0.01" value="{{ old('amount') }}" required placeholder="e.g. 3,000.00"
+                    <input id="depositAmount" name="amount" type="number" min="500" max="100000" step="0.01" value="{{ old('amount') }}" required placeholder="e.g. 500.00"
                         class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-[#256A46] focus:outline-none focus:ring-2 focus:ring-[#256A46]/20">
                     <p class="mt-2 text-xs text-gray-500">
-                        Min $3,000 &middot; Max $100,000 &middot;
+                        Min $500 &middot; Max $100,000 &middot;
                         <span id="minedEq" class="font-semibold text-[#256A46]">&#8776; 0.0000 ETH</span>
                     </p>
                 </div>

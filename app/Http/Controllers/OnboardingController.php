@@ -60,11 +60,11 @@ class OnboardingController extends Controller
         }
 
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'min:3000'],
+            'amount' => ['required', 'numeric', 'min:500'],
         ], [
             'amount.required' => 'Please enter the amount you intend to invest.',
             'amount.numeric' => 'Please enter a valid investment amount.',
-            'amount.min' => 'The minimum deposit for trading with Profit Mass Trade Pro is $3,000.',
+            'amount.min' => 'The minimum deposit for trading with Profit Mass Trade Pro is $500.',
         ]);
 
         $request->session()->put('onboarding.amount', (float) $data['amount']);
