@@ -179,30 +179,7 @@
         </div>
     </section>
 
-    <div class="mt-5 grid gap-5 xl:grid-cols-2">
-        <section class="admin-card overflow-hidden">
-            <div class="border-b border-[#edf0eb] px-5 py-4">
-                <h2 class="text-[13px] font-semibold text-[#25312a]">Activity timeline</h2>
-                <p class="mt-0.5 text-[10px] text-[#8a948b]">Every recorded member action across the platform.</p>
-            </div>
-            <div class="max-h-[480px] overflow-y-auto">
-                @forelse ($activities as $activity)
-                    <div class="flex items-start gap-3 border-b border-[#f2f4f1] px-5 py-3.5 last:border-0">
-                        <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#256A46]/[0.08] text-[#256A46]"><i data-lucide="{{ str_starts_with($activity->type, 'trade') ? 'candlestick-chart' : (str_starts_with($activity->type, 'option') ? 'badge-percent' : (str_starts_with($activity->type, 'deposit') ? 'arrow-down-to-line' : (str_starts_with($activity->type, 'withdrawal') ? 'arrow-up-from-line' : (str_starts_with($activity->type, 'account') ? 'sliders-horizontal' : 'activity')))) }}" class="h-3.5 w-3.5"></i></span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-[11px] font-semibold text-[#2c382f]">{{ $activity->description }}</p>
-                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[9px] text-[#9aa49c]">
-                                <span class="rounded bg-[#f4f6f3] px-1.5 py-0.5 font-semibold uppercase tracking-wide">{{ str_replace('.', ' ', $activity->type) }}</span>
-                                <span>{{ $activity->created_at->format('M j, Y H:i') }}</span>
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <p class="px-5 py-10 text-center text-[12px] text-[#95a097]">No activity recorded yet.</p>
-                @endforelse
-            </div>
-        </section>
-
+    <div class="mt-5">
         <section class="admin-card overflow-hidden">
             <div class="border-b border-[#edf0eb] px-5 py-4">
                 <h2 class="text-[13px] font-semibold text-[#25312a]">Balance adjustments</h2>

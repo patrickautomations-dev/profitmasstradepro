@@ -56,6 +56,7 @@ class AuthController extends Controller
             'profitmasstradepro_trades',
             'profitmasstradepro_option_orders',
             'profitmasstradepro_admin',
+            'profitmasstradepro_withdraw_confirmed_at',
         ]);
 
         $request->session()->put('onboarding.completed', true);
@@ -131,6 +132,7 @@ class AuthController extends Controller
             'profitmasstradepro_trades',
             'profitmasstradepro_option_orders',
             'profitmasstradepro_admin',
+            'profitmasstradepro_withdraw_confirmed_at',
         ]);
 
         return redirect()->route('onboarding');

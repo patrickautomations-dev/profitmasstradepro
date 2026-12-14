@@ -77,6 +77,7 @@ Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admi
 
 Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/notifications', [AdminController::class, 'notifications'])->name('notifications');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::get('/users/{user}', [AdminController::class, 'user'])->name('user');
     Route::post('/users/{user}/kyc/approve', [AdminController::class, 'approveKyc'])->name('kyc.approve');
@@ -103,10 +104,16 @@ Route::post('/onboarding/back', [OnboardingController::class, 'back'])->name('on
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+Route::get('/investment/plan', [DashboardPagesController::class, 'investmentPlans'])->name('investment.plan');
+Route::post('/investment/plan', [DashboardPagesController::class, 'investFromBalance'])->name('investment.invest');
+
 Route::get('/deposit', [DashboardPagesController::class, 'deposit'])->name('deposit.show');
 Route::post('/deposit', [DashboardPagesController::class, 'storeDeposit'])->name('deposit.store');
+Route::get('/deposit/payment', [DashboardPagesController::class, 'depositPayment'])->name('deposit.payment');
 Route::get('/withdraw', [DashboardPagesController::class, 'withdraw'])->name('withdraw.show');
 Route::post('/withdraw', [DashboardPagesController::class, 'storeWithdrawal'])->name('withdraw.store');
+Route::get('/withdraw/confirm', [DashboardPagesController::class, 'confirmWithdrawPassword'])->name('withdraw.confirm');
+Route::post('/withdraw/confirm', [DashboardPagesController::class, 'verifyWithdrawPassword'])->name('withdraw.confirm.store');
 Route::get('/buy-crypto', [DashboardPagesController::class, 'buyCrypto'])->name('buy-crypto');
 Route::get('/stock-trading', [DashboardPagesController::class, 'stockTrading'])->name('stock-trading');
 Route::get('/stock-trading/quotes', [DashboardPagesController::class, 'stockQuotes'])->name('stock.quotes');

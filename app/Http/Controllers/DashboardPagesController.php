@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\AccountAdjustment;
 use App\Models\Deposit;
+use App\Models\Investment;
 use App\Models\OptionOrder;
 use App\Models\StockOrder;
 use App\Models\Trade;
 use App\Models\User;
 use App\Models\Withdrawal;
 use App\Services\ActivityLogger;
+use App\Services\InvestmentPlans;
 use App\Services\StockMarket;
 use App\Services\TradingWallet;
 use Illuminate\Http\Request;
@@ -26,14 +28,142 @@ class DashboardPagesController extends Controller
         private readonly ActivityLogger $activities,
     ) {}
 
-    public function deposit()
+    public function deposit(Request $request)
     {
         if ($response = $this->guard()) {
             return $response;
         }
 
+        $plan = InvestmentPlans::find($request->query('plan'));
+
         return view('dashboard.deposit', [
             'user' => session('profitmasstradepro_user'),
+            'plan' => $plan,
+            'amount' => $plan['minimum'] ?? null,
+            'minimum' => $plan['minimum'] ?? 500,
+        ]);
+    }
+
+    public function investmentPlans()
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        return view('dashboard.investment-plan', [
+            'user' => session('profitmasstradepro_user'),
+            'plans' => InvestmentPlans::all(),
+            'availableBalance' => $this->wallet->balance(),
+        ]);
+    }
+
+    public function investFromBalance(Request $request)
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        $plan = InvestmentPlans::find((string) $request->input('plan'));
+
+        if (! $plan) {
+            return redirect()->route('investment.plan')->with('error', 'That investment plan could not be found.');
+        }
+
+        $amount = (float) $plan['minimum'];
+
+        if (! $this->wallet->has($amount)) {
+            return redirect()
+                ->route('investment.plan')
+                ->with('error', 'You need at least $'.number_format($amount, 2).' available balance to invest in the '.$plan['name'].'.');
+        }
+
+        $this->wallet->debit($amount);
+
+        $user = $this->currentUser();
+
+        $user?->investments()->create([
+            'plan' => $plan['slug'],
+            'plan_name' => $plan['name'],
+            'amount' => $amount,
+            'status' => 'Active',
+        ]);
+
+        if ($user) {
+            $this->activities->log($user, 'investment.open', 'Started the '.$plan['name'].' with $'.number_format($amount, 2).' from balance', [
+                'plan' => $plan['slug'],
+                'amount' => $amount,
+            ]);
+        }
+
+        return redirect()
+            ->route('investment.plan')
+            ->with('status', 'Your '.$plan['name'].' investment of $'.number_format($amount, 2).' is now active.');
+    }
+
+    public function depositPayment(Request $request)
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        $methods = [
+            'btc' => [
+                'id' => 'BTC',
+                'mode' => 'BTC',
+                'name' => 'Bitcoin',
+                'network' => 'Bitcoin',
+                'address' => 'bc1qprofitmasstradeprodemo0wallet0address0preview000000',
+            ],
+            'xrpl' => [
+                'id' => 'XRPL',
+                'mode' => 'XRP',
+                'name' => 'XRPL',
+                'network' => 'XRP Ledger',
+                'address' => 'rprofitmasstradeproDemoWalletAddressPreview000000',
+            ],
+            'eth' => [
+                'id' => 'ETH',
+                'mode' => 'ETH',
+                'name' => 'Ethereum',
+                'network' => 'ERC-20',
+                'address' => '0xprofitmasstradeproDemoWalletAddressPreview0000000000',
+            ],
+            'usdt' => [
+                'id' => 'USDT',
+                'mode' => 'USDT',
+                'name' => 'Tether (USDT - TRC20)',
+                'network' => 'TRON (TRC-20)',
+                'address' => 'TprofitmasstradeproDemoWalletAddressPreview00000000',
+            ],
+            'usdt_erc20' => [
+                'id' => 'USDT_ERC20',
+                'mode' => 'USDT',
+                'name' => 'Tether (USDT - ERC20)',
+                'network' => 'ERC-20',
+                'address' => '0xprofitmasstradeproDemoWalletAddressPreview0000000001',
+            ],
+            'sol' => [
+                'id' => 'SOL',
+                'mode' => 'SOL',
+                'name' => 'Solana',
+                'network' => 'Solana',
+                'address' => 'profitmasstradeproDemoWalletAddressPreview111111111111',
+            ],
+        ];
+
+        $key = strtolower((string) $request->query('method', 'btc'));
+        $method = $methods[$key] ?? $methods['btc'];
+
+        $amount = (float) $request->query('amount', 500);
+        if ($amount <= 0) {
+            $amount = 500;
+        }
+
+        return view('dashboard.deposit-payment', [
+            'user' => session('profitmasstradepro_user'),
+            'method' => $method,
+            'amount' => $amount,
+            'amountLabel' => $amount == floor($amount) ? number_format($amount, 0) : number_format($amount, 2),
         ]);
     }
 
@@ -82,7 +212,7 @@ class DashboardPagesController extends Controller
 
         return redirect()
             ->route('transactions.deposits')
-            ->with('status', 'Deposit request submitted. $'.number_format($amount, 2).' is pending administrator approval.');
+            ->with('status', 'Deposit request submitted. $'.number_format($amount, 2).' is waiting to reflect on the blockchain.');
     }
 
     public function withdraw()
@@ -91,11 +221,53 @@ class DashboardPagesController extends Controller
             return $response;
         }
 
+        if ($this->kycVerified() && ! $this->withdrawConfirmed()) {
+            return redirect()->route('withdraw.confirm');
+        }
+
         return view('dashboard.withdraw', [
             'user' => session('profitmasstradepro_user'),
             'available' => $this->wallet->balance(),
             'kycVerified' => $this->kycVerified(),
         ]);
+    }
+
+    public function confirmWithdrawPassword()
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        if ($this->withdrawConfirmed()) {
+            return redirect()->route('withdraw.show');
+        }
+
+        return view('dashboard.confirm-withdraw-password', [
+            'user' => session('profitmasstradepro_user'),
+        ]);
+    }
+
+    public function verifyWithdrawPassword(Request $request)
+    {
+        if ($response = $this->guard()) {
+            return $response;
+        }
+
+        $data = $request->validate([
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = $this->currentUser();
+
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => 'The password you entered is incorrect.',
+            ]);
+        }
+
+        $request->session()->put('profitmasstradepro_withdraw_confirmed_at', now()->timestamp);
+
+        return redirect()->route('withdraw.show');
     }
 
     public function storeWithdrawal(Request $request)
@@ -106,6 +278,12 @@ class DashboardPagesController extends Controller
 
         if ($response = $this->requireVerifiedKyc('withdraw funds')) {
             return $response;
+        }
+
+        if (! $this->withdrawConfirmed()) {
+            return redirect()
+                ->route('withdraw.confirm')
+                ->with('error', 'Please confirm your password to continue to withdrawals.');
         }
 
         $data = $request->validate([
@@ -921,12 +1099,21 @@ class DashboardPagesController extends Controller
             ])->all()
             : session('profitmasstradepro_withdrawals', []);
 
+        $investments = $user
+            ? $user->investments()->latest()->get()->map(fn (Investment $investment) => [
+                'date' => $investment->created_at->format('Y-m-d H:i:s'),
+                'plan' => $investment->plan_name,
+                'amount' => (float) $investment->amount,
+                'status' => $investment->status,
+            ])->all()
+            : session('profitmasstradepro_investments', []);
+
         return view('dashboard.transactions', [
             'user' => session('profitmasstradepro_user'),
             'tab' => $request->route('tab', 'deposits'),
             'deposits' => $deposits,
             'withdrawals' => $withdrawals,
-            'investments' => session('profitmasstradepro_investments', []),
+            'investments' => $investments,
             'earnings' => $this->earningsFor($user),
         ]);
     }
@@ -1238,6 +1425,13 @@ class DashboardPagesController extends Controller
         $email = session('profitmasstradepro_user.email');
 
         return $email ? User::where('email', $email)->first() : null;
+    }
+
+    private function withdrawConfirmed(): bool
+    {
+        $confirmedAt = (int) session('profitmasstradepro_withdraw_confirmed_at', 0);
+
+        return $confirmedAt > 0 && (now()->timestamp - $confirmedAt) <= 1800;
     }
 
     private function stockHoldings(array $positions, Collection $quotes): array

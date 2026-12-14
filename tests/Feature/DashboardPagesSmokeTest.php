@@ -50,6 +50,7 @@ class DashboardPagesSmokeTest extends TestCase
             'onboarding.completed' => true,
             'profitmasstradepro_kyc' => ['status' => $this->user->kyc_status],
             'profitmasstradepro_wallet_balance' => 100000,
+            'profitmasstradepro_withdraw_confirmed_at' => now()->timestamp,
         ], $overrides);
     }
 
@@ -57,7 +58,9 @@ class DashboardPagesSmokeTest extends TestCase
     {
         $pages = [
             '/dashboard' => 'Identity Verified',
-            '/deposit' => 'Make a Deposit',
+            '/deposit' => 'Proceed to Payment',
+            '/deposit/payment?amount=100&method=btc' => 'Make Payment',
+            '/investment/plan' => 'Investment Plans',
             '/withdraw' => 'Withdraw Funds',
             '/buy-crypto' => 'Buy Crypto',
             '/stock-trading' => 'Stock Trading',
@@ -77,6 +80,94 @@ class DashboardPagesSmokeTest extends TestCase
                 ->assertOk()
                 ->assertSee($text);
         }
+    }
+
+    public function test_deposit_payment_page_shows_the_wallet_address(): void
+    {
+        $this->withSession($this->userSession())
+            ->get('/deposit/payment?amount=100&method=btc')
+            ->assertOk()
+            ->assertSee('Make Payment')
+            ->assertSee('bc1qprofitmasstradeprodemo0wallet0address0preview000000')
+            ->assertSee('BTC')
+            ->assertSee('$100');
+    }
+
+    public function test_deposit_page_prefills_the_amount_for_a_selected_plan(): void
+    {
+        $this->withSession($this->userSession())
+            ->get('/deposit?plan=starter-12x')
+            ->assertOk()
+            ->assertSee('Selected plan: Starter Plan 12x Leverage')
+            ->assertSee('value="5000"', false)
+            ->assertSee('min="5000"', false);
+    }
+
+    public function test_members_can_activate_an_investment_plan_from_balance(): void
+    {
+        $this->withSession($this->userSession())
+            ->post('/investment/plan', ['plan' => 'beginner'])
+            ->assertRedirect(route('investment.plan'))
+            ->assertSessionHas('status');
+
+        $this->assertSame(99000.0, (float) $this->user->fresh()->trading_balance);
+        $this->assertDatabaseHas('investments', [
+            'user_id' => $this->user->id,
+            'plan' => 'beginner',
+            'plan_name' => 'Beginner Plan',
+            'amount' => 1000,
+            'status' => 'Active',
+        ]);
+
+        $this->withSession($this->userSession())
+            ->get('/investments-history')
+            ->assertOk()
+            ->assertSee('Beginner Plan');
+    }
+
+    public function test_balance_investment_requires_sufficient_funds(): void
+    {
+        $this->user->update(['trading_balance' => 500]);
+
+        $this->withSession(array_merge($this->userSession(), [
+            'profitmasstradepro_wallet_balance' => 500,
+        ]))
+            ->post('/investment/plan', ['plan' => 'beginner'])
+            ->assertRedirect(route('investment.plan'))
+            ->assertSessionHas('error');
+
+        $this->assertSame(500.0, (float) $this->user->fresh()->trading_balance);
+    }
+
+    public function test_withdrawals_require_password_confirmation(): void
+    {
+        $session = $this->userSession();
+        unset($session['profitmasstradepro_withdraw_confirmed_at']);
+
+        $this->withSession($session)
+            ->get('/withdraw')
+            ->assertRedirect(route('withdraw.confirm'));
+
+        $this->withSession($session)
+            ->get('/withdraw/confirm')
+            ->assertOk()
+            ->assertSee('Confirm Password');
+
+        $this->withSession($session)
+            ->post('/withdraw/confirm', ['password' => 'wrong-password'])
+            ->assertSessionHasErrors('password');
+
+        $this->withSession($session)
+            ->post('/withdraw/confirm', ['password' => 'secret123'])
+            ->assertRedirect(route('withdraw.show'))
+            ->assertSessionHas('profitmasstradepro_withdraw_confirmed_at');
+
+        $this->withSession(array_merge($session, [
+            'profitmasstradepro_withdraw_confirmed_at' => now()->timestamp,
+        ]))
+            ->get('/withdraw')
+            ->assertOk()
+            ->assertSee('Withdraw Funds');
     }
 
     public function test_deposit_and_withdrawal_requests_are_stored(): void

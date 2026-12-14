@@ -77,6 +77,11 @@ class User extends Authenticatable
         return $this->hasMany(Withdrawal::class);
     }
 
+    public function investments(): HasMany
+    {
+        return $this->hasMany(Investment::class);
+    }
+
     public function trades(): HasMany
     {
         return $this->hasMany(Trade::class);

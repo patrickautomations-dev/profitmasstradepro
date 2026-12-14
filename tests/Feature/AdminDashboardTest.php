@@ -9,6 +9,7 @@ use App\Models\StockOrder;
 use App\Models\StockPosition;
 use App\Models\Trade;
 use App\Models\User;
+use App\Models\UserActivity;
 use App\Models\Withdrawal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -227,10 +228,7 @@ class AdminDashboardTest extends TestCase
         $this->withSession($this->adminSession())
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Platform overview')
-            ->assertSee('Jordan Member')
-            ->assertSee('USDT deposit')
-            ->assertSee('Bitcoin withdrawal');
+            ->assertSee('Platform overview');
 
         $this->withSession($this->adminSession())
             ->get('/admin/users')
@@ -266,6 +264,22 @@ class AdminDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('bc1qadminaudit')
             ->assertSee('$1,200.00');
+    }
+
+    public function test_admin_notification_feed_reports_new_member_activity(): void
+    {
+        UserActivity::create([
+            'user_id' => $this->member->id,
+            'type' => 'deposit.request',
+            'description' => 'Requested a $500.00 BTC deposit',
+        ]);
+
+        $this->withSession($this->adminSession())
+            ->getJson(route('admin.notifications', ['since' => now()->subMinute()->toIso8601String()]))
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('items.0.name', $this->member->name)
+            ->assertJsonPath('items.0.description', 'Requested a $500.00 BTC deposit');
     }
 
     public function test_administrators_can_approve_and_reject_deposits(): void
@@ -477,8 +491,7 @@ class AdminDashboardTest extends TestCase
         $this->withSession($this->adminSession())
             ->get('/admin')
             ->assertOk()
-            ->assertSee('stocks')
-            ->assertSee('AAPL');
+            ->assertSee('stocks');
 
         $this->withSession($this->adminSession())
             ->get('/admin/stocks')

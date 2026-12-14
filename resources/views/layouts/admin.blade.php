@@ -79,6 +79,14 @@
                 radial-gradient(circle at 0% 0%, rgba(212, 175, 55, 0.16), transparent 34%),
                 linear-gradient(180deg, #0a1a11 0%, #0d2417 55%, #07130c 100%);
         }
+
+        @keyframes admin-bell-ring {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30%, 50%, 70% { transform: rotate(-13deg); }
+            20%, 40%, 60%, 80% { transform: rotate(13deg); }
+        }
+
+        .admin-bell-ring { animation: admin-bell-ring 900ms ease-in-out; transform-origin: top center; }
     </style>
     @stack('styles')
 </head>
@@ -96,6 +104,17 @@
             </a>
             <button type="button" id="adminSidebarClose" class="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white md:hidden" aria-label="Close menu">
                 <i data-lucide="x" class="h-4 w-4"></i>
+            </button>
+        </div>
+
+        <div class="px-3 pb-1">
+            <button type="button" id="adminNotificationBell" class="group flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[13px] font-medium text-white/60 transition hover:bg-white/[0.07] hover:text-white" aria-label="Member activity notifications">
+                <span id="adminNotificationBellIcon" class="relative flex h-[18px] w-[18px] items-center justify-center">
+                    <i data-lucide="bell" class="h-[18px] w-[18px] text-white/45 transition group-hover:text-white"></i>
+                    <span id="adminNotificationDot" class="absolute -right-1 -top-1 hidden h-2 w-2 rounded-full bg-red-500 ring-2 ring-[#0a1a11]"></span>
+                </span>
+                <span>Notifications</span>
+                <span id="adminNotificationCount" class="ml-auto hidden min-w-[18px] rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[9px] font-bold leading-none text-white">0</span>
             </button>
         </div>
 
@@ -184,6 +203,80 @@
             if (window.lucide) {
                 window.lucide.createIcons();
             }
+        })();
+    </script>
+    <script>
+        (function () {
+            const bell = document.getElementById('adminNotificationBell');
+            const bellIcon = document.getElementById('adminNotificationBellIcon');
+            const dot = document.getElementById('adminNotificationDot');
+            const countEl = document.getElementById('adminNotificationCount');
+
+            if (!bell || !bellIcon || !dot || !countEl) {
+                return;
+            }
+
+            const endpoint = @json(route('admin.notifications'));
+            let since = @json(now()->toIso8601String());
+            let total = 0;
+
+            function showBadge() {
+                dot.classList.remove('hidden');
+                countEl.textContent = total > 99 ? '99+' : String(total);
+                countEl.classList.remove('hidden');
+            }
+
+            function ring() {
+                bellIcon.classList.remove('admin-bell-ring');
+                void bellIcon.offsetWidth;
+                bellIcon.classList.add('admin-bell-ring');
+                window.setTimeout(function () {
+                    bellIcon.classList.remove('admin-bell-ring');
+                }, 1000);
+            }
+
+            async function poll() {
+                try {
+                    const response = await fetch(endpoint + '?since=' + encodeURIComponent(since), {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                    });
+
+                    if (!response.ok) {
+                        return;
+                    }
+
+                    const data = await response.json();
+
+                    if (data.latest_at && data.latest_at !== since) {
+                        since = data.latest_at;
+                    }
+
+                    if (data.count > 0) {
+                        total += data.count;
+                        showBadge();
+                        ring();
+
+                        const latest = data.items && data.items[0];
+
+                        if (latest && window.profitmasstradeproToast) {
+                            window.profitmasstradeproToast({ tone: 'info', message: latest.name + ': ' + latest.description });
+                        }
+                    }
+                } catch (error) {
+                    // Ignore transient polling failures and try again on the next tick.
+                }
+            }
+
+            bell.addEventListener('click', function () {
+                total = 0;
+                countEl.textContent = '0';
+                countEl.classList.add('hidden');
+                dot.classList.add('hidden');
+            });
+
+            window.setTimeout(poll, 1200);
+            window.setInterval(poll, 15000);
         })();
     </script>
     @stack('scripts')

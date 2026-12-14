@@ -8,10 +8,12 @@ use App\Models\StockOrder;
 use App\Models\StockPosition;
 use App\Models\Trade;
 use App\Models\User;
+use App\Models\UserActivity;
 use App\Models\Withdrawal;
 use App\Services\AccountAdjustmentService;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -36,11 +38,34 @@ class AdminController extends Controller
                 'stock_volume' => (float) StockOrder::sum('notional'),
                 'suspended' => User::whereNotNull('suspended_at')->count(),
             ],
-            'recent' => $this->recentActivity(12),
-            'newestUsers' => User::withCount(['deposits', 'withdrawals', 'trades', 'optionOrders', 'stockOrders'])
-                ->latest()
-                ->limit(8)
-                ->get(),
+        ]);
+    }
+
+    public function notifications(Request $request)
+    {
+        $since = null;
+
+        if ($request->filled('since')) {
+            try {
+                $since = Carbon::parse((string) $request->query('since'));
+            } catch (\Throwable) {
+                $since = null;
+            }
+        }
+
+        $query = UserActivity::query()->when($since, fn ($query) => $query->where('created_at', '>', $since));
+
+        $newest = (clone $query)->latest()->first();
+
+        return response()->json([
+            'count' => (clone $query)->count(),
+            'latest_at' => $newest?->created_at?->toIso8601String(),
+            'items' => (clone $query)->latest()->with('user')->limit(5)->get()->map(fn (UserActivity $activity) => [
+                'name' => $activity->user?->name ?? 'Member',
+                'description' => $activity->description,
+                'type' => $activity->type,
+                'at' => $activity->created_at?->toIso8601String(),
+            ])->all(),
         ]);
     }
 

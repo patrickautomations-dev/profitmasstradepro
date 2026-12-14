@@ -148,6 +148,10 @@
                     <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Dashboard</span>
                 </a>
+                <a href="{{ route('investment.plan') }}" aria-label="Investment Plans" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg transition {{ request()->routeIs('investment.*') ? $activeNav : $idleNav }}">
+                    <i data-lucide="pie-chart" class="h-5 w-5"></i>
+                    <span class="sidebar-tooltip" aria-hidden="true">Investment Plans</span>
+                </a>
                 <a href="{{ route('deposit.show') }}" aria-label="Deposit" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg transition {{ request()->routeIs('deposit.*') || request()->routeIs('withdraw.*') ? $activeNav : $idleNav }}">
                     <i data-lucide="arrow-down-to-line" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Deposit</span>
