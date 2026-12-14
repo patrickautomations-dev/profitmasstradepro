@@ -14,7 +14,7 @@
     }
 
     .profitmasstradepro-toast {
-        --toast-accent: #4ade80;
+        --toast-accent: #256A46;
         --toast-duration: 5200ms;
         position: relative;
         display: grid;
@@ -23,15 +23,11 @@
         align-items: start;
         overflow: hidden;
         padding: 16px 16px 18px;
-        border: 1px solid rgba(212, 175, 55, 0.16);
-        border-radius: 16px;
-        background:
-            radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.12), transparent 42%),
-            linear-gradient(145deg, #08130e 0%, #0e2116 52%, #08150f 100%);
-        box-shadow:
-            0 24px 70px rgba(1, 10, 6, 0.48),
-            inset 0 1px 0 rgba(255, 255, 255, 0.07);
-        color: #f7f4ea;
+        border: 1px solid #a7d7b8;
+        border-radius: 0;
+        background: linear-gradient(160deg, #eefaf1 0%, #e3f4e8 100%);
+        box-shadow: 0 18px 42px rgba(20, 83, 45, 0.14);
+        color: #14532d;
         pointer-events: auto;
         opacity: 0;
         transform: translateY(-12px) scale(0.98);
@@ -42,9 +38,9 @@
         content: "";
         position: absolute;
         inset: 12px auto 12px 0;
-        width: 2px;
-        border-radius: 999px;
-        background: linear-gradient(180deg, transparent, var(--toast-accent), transparent);
+        width: 3px;
+        border-radius: 0;
+        background: var(--toast-accent);
         opacity: 0.9;
     }
 
@@ -83,7 +79,7 @@
 
     .profitmasstradepro-toast-title {
         margin: 0 0 4px;
-        color: #efe3b9;
+        color: #166534;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.18em;
@@ -93,7 +89,7 @@
 
     .profitmasstradepro-toast-message {
         margin: 0;
-        color: rgba(248, 246, 238, 0.72);
+        color: rgba(20, 83, 45, 0.78);
         font-size: 13px;
         line-height: 1.55;
     }
@@ -105,16 +101,16 @@
         align-items: center;
         justify-content: center;
         border: 0;
-        border-radius: 999px;
+        border-radius: 0;
         background: transparent;
-        color: rgba(248, 246, 238, 0.4);
+        color: rgba(20, 83, 45, 0.45);
         cursor: pointer;
         transition: color 160ms ease, background 160ms ease;
     }
 
     .profitmasstradepro-toast-close:hover {
-        background: rgba(255, 255, 255, 0.06);
-        color: rgba(248, 246, 238, 0.85);
+        background: rgba(20, 83, 45, 0.08);
+        color: #14532d;
     }
 
     .profitmasstradepro-toast-close svg {
@@ -164,17 +160,17 @@
     (function () {
         const tones = {
             success: {
-                accent: '#4ade80',
+                accent: '#256A46',
                 label: 'Completed',
                 icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
             },
             error: {
-                accent: '#f87171',
+                accent: '#dc2626',
                 label: 'Action needed',
                 icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
             },
             info: {
-                accent: '#d4af37',
+                accent: '#b7791f',
                 label: 'Notice',
                 icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
             },

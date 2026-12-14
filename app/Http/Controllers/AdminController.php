@@ -473,7 +473,7 @@ class AdminController extends Controller
                 'user' => $deposit->user?->name ?? 'Deleted user',
                 'user_id' => $deposit->user_id,
                 'title' => $deposit->method.' deposit',
-                'detail' => $deposit->status === 'Pending' ? 'Awaiting administrator approval' : 'Deposit '.$deposit->status,
+                'detail' => $deposit->status === 'Pending' ? 'Awaiting blockchain confirmation' : 'Deposit '.$deposit->status,
                 'amount' => (float) $deposit->amount,
                 'amount_label' => 'Deposit',
                 'status' => $deposit->status,

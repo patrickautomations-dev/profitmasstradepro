@@ -272,7 +272,7 @@
                             <i data-lucide="shield-alert" class="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600"></i>
                             <p class="text-sm text-amber-800">
                                 @if ($kycStatus === 'pending')
-                                    Your KYC is under review. You can browse every market, but trading and withdrawals stay locked until approval.
+                                    Your KYC is under review. You can browse every market, but trading and withdrawals unlock once verification completes.
                                 @else
                                     You can browse every market now. Complete KYC to unlock trading and withdrawals.
                                 @endif

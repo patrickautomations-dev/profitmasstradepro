@@ -1084,7 +1084,11 @@ class DashboardPagesController extends Controller
                 'date' => $deposit->created_at->format('Y-m-d H:i:s'),
                 'method' => $deposit->method,
                 'amount' => (float) $deposit->amount,
-                'status' => $deposit->status,
+                'status' => match ($deposit->status) {
+                    'Pending' => 'Confirming',
+                    'Approved' => 'Confirmed',
+                    default => $deposit->status,
+                },
             ])->all()
             : session('profitmasstradepro_deposits', []);
 
@@ -1095,7 +1099,11 @@ class DashboardPagesController extends Controller
                 'wallet' => $withdrawal->wallet_address,
                 'network' => $withdrawal->network,
                 'amount' => (float) $withdrawal->amount,
-                'status' => $withdrawal->status,
+                'status' => match ($withdrawal->status) {
+                    'Pending' => 'Processing',
+                    'Approved' => 'Completed',
+                    default => $withdrawal->status,
+                },
             ])->all()
             : session('profitmasstradepro_withdrawals', []);
 
@@ -1543,7 +1551,7 @@ class DashboardPagesController extends Controller
         if (! $user || $user->kyc_status !== 'verified') {
             return redirect()
                 ->route('kyc.status')
-                ->with('error', "Complete KYC verification and wait for approval before you can {$action}.");
+                ->with('error', "Complete KYC verification before you can {$action}.");
         }
 
         return null;

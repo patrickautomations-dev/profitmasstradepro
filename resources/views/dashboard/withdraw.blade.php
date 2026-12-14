@@ -109,7 +109,7 @@
                     </div>
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-gray-500">Status</span>
-                        <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Pending review</span>
+                        <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Processing</span>
                     </div>
                 </div>
             </div>

@@ -171,7 +171,7 @@
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="zap" class="h-5 w-5"></i></span>
                 <h3 class="mt-3 text-sm font-semibold text-gray-900">Fast delivery</h3>
-                <p class="mt-1 text-sm leading-relaxed text-gray-600">Most card purchases arrive in your wallet within minutes of approval.</p>
+                <p class="mt-1 text-sm leading-relaxed text-gray-600">Most card purchases arrive in your wallet within minutes of confirmation.</p>
             </div>
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="badge-dollar-sign" class="h-5 w-5"></i></span>

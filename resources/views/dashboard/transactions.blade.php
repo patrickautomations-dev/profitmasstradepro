@@ -89,8 +89,8 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         @php
-                                            $status = $row['status'] ?? 'Pending';
-                                            $statusComplete = in_array($status, ['Approved', 'Credited', 'Filled', 'Completed', 'Profit'], true);
+                                            $status = $row['status'] ?? 'Processing';
+                                            $statusComplete = in_array($status, ['Approved', 'Confirmed', 'Credited', 'Filled', 'Completed', 'Profit'], true);
                                             $statusFailed = in_array($status, ['Rejected', 'Failed', 'Cancelled', 'Loss'], true);
                                             $statusNeutral = in_array($status, ['Break-even', 'Profit reversal'], true);
                                         @endphp

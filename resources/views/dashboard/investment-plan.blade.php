@@ -17,45 +17,45 @@
                 </div>
             </div>
 
-            <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($plans as $plan)
-                    <article class="flex flex-col rounded-2xl border bg-white p-5 shadow-sm {{ $plan['featured'] ? 'border-[#256A46] ring-1 ring-[#256A46]/20' : 'border-gray-200' }}">
+                    <article class="flex flex-col rounded-2xl border border-[#1d5738] bg-[#256A46] p-5 text-white shadow-[0_12px_30px_rgba(37,106,70,0.25)] {{ $plan['featured'] ? 'ring-2 ring-[#d4af37]' : '' }}">
                         <div class="flex items-start justify-between gap-3">
-                            <h2 class="text-base font-bold tracking-wide text-gray-900">{{ $plan['name'] }}</h2>
+                            <h2 class="text-base font-bold tracking-wide text-white">{{ $plan['name'] }}</h2>
                             @if ($plan['badge'])
-                                <span class="shrink-0 rounded-full bg-amber-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">{{ $plan['badge'] }}</span>
+                                <span class="shrink-0 rounded-full bg-[#e7ce79] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1d3b2b]">{{ $plan['badge'] }}</span>
                             @endif
                         </div>
 
                         <dl class="mt-5 space-y-3 text-sm">
-                            <div class="flex items-center justify-between gap-4 border-b border-gray-100 pb-3">
-                                <dt class="text-gray-500">Minimum</dt>
-                                <dd class="font-semibold text-gray-900">${{ number_format($plan['minimum'], 2) }}</dd>
+                            <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-3">
+                                <dt class="text-white/70">Minimum</dt>
+                                <dd class="font-semibold text-white">${{ number_format($plan['minimum'], 2) }}</dd>
                             </div>
-                            <div class="flex items-center justify-between gap-4 border-b border-gray-100 pb-3">
-                                <dt class="text-gray-500">Maximum</dt>
-                                <dd class="font-semibold text-gray-900">${{ number_format($plan['maximum'], 2) }}</dd>
+                            <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-3">
+                                <dt class="text-white/70">Maximum</dt>
+                                <dd class="font-semibold text-white">${{ number_format($plan['maximum'], 2) }}</dd>
                             </div>
-                            <div class="flex items-center justify-between gap-4 border-b border-gray-100 pb-3">
-                                <dt class="text-gray-500">Contract Lasts For</dt>
-                                <dd class="font-semibold text-gray-900">{{ $plan['duration'] }}</dd>
+                            <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-3">
+                                <dt class="text-white/70">Contract Lasts For</dt>
+                                <dd class="font-semibold text-white">{{ $plan['duration'] }}</dd>
                             </div>
-                            <div class="flex items-center justify-between gap-4 border-b border-gray-100 pb-3">
-                                <dt class="text-gray-500">ROI</dt>
-                                <dd class="font-semibold text-[#256A46]">{{ $plan['roi'] }}</dd>
+                            <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-3">
+                                <dt class="text-white/70">ROI</dt>
+                                <dd class="font-semibold text-[#e7ce79]">{{ $plan['roi'] }}</dd>
                             </div>
                             <div class="flex items-center justify-between gap-4">
-                                <dt class="text-gray-500">Capital Back</dt>
-                                <dd class="font-semibold {{ $plan['capital_back'] ? 'text-[#256A46]' : 'text-amber-600' }}">{{ $plan['capital_back'] ? 'YES' : 'NO' }}</dd>
+                                <dt class="text-white/70">Capital Back</dt>
+                                <dd class="font-semibold {{ $plan['capital_back'] ? 'text-[#b8f5cf]' : 'text-[#ffd28a]' }}">{{ $plan['capital_back'] ? 'YES' : 'NO' }}</dd>
                             </div>
                         </dl>
 
                         <div class="mt-auto space-y-3 pt-6">
-                            <a href="{{ route('deposit.show', ['plan' => $plan['slug']]) }}" class="block rounded-lg bg-[#256A46] py-3 text-center text-sm font-bold text-white transition hover:bg-[#1d5738]">Invest with new deposit</a>
+                            <a href="{{ route('deposit.show', ['plan' => $plan['slug']]) }}" class="block rounded-lg bg-white py-3 text-center text-sm font-bold text-[#256A46] transition hover:bg-[#eef5f0]">Invest with new deposit</a>
                             <form method="POST" action="{{ route('investment.invest') }}">
                                 @csrf
                                 <input type="hidden" name="plan" value="{{ $plan['slug'] }}">
-                                <button type="submit" class="w-full rounded-lg border border-gray-300 py-3 text-sm font-bold text-gray-700 transition hover:border-[#256A46] hover:text-[#256A46]">Invest using balance</button>
+                                <button type="submit" class="w-full rounded-lg border border-white/40 py-3 text-sm font-bold text-white transition hover:bg-white/10">Invest using balance</button>
                             </form>
                         </div>
                     </article>

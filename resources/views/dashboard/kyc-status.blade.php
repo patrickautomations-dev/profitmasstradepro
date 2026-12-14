@@ -7,7 +7,7 @@
     $status = $kyc['status'] ?? 'not_submitted';
     $labels = [
         'not_submitted' => 'Not submitted',
-        'pending' => 'Pending review',
+        'pending' => 'Verifying',
         'verified' => 'Verified',
         'rejected' => 'Rejected',
     ];
@@ -50,13 +50,13 @@
                         </div>
                         <p class="mt-1 max-w-xl text-sm leading-relaxed text-gray-600">
                             @if ($status === 'pending')
-                                Your details and documents were submitted on {{ $kyc['submitted_at'] ?? 'record' }}. Our compliance team usually reviews them within 24-48 hours. You can browse every market, but trading and withdrawals remain locked until approval.
+                                Your details and documents were submitted on {{ $kyc['submitted_at'] ?? 'record' }}. Our compliance team usually reviews them within 24-48 hours. You can browse every market, but trading and withdrawals unlock once verification completes.
                             @elseif ($status === 'verified')
                                 Your identity and residential address have been verified. Trading, investing, and withdrawals are now unlocked.
                             @elseif ($status === 'rejected')
-                                Your verification was not approved. Please review your personal details, address, and documents, then submit again.
+                                Your verification could not be completed. Please review your personal details, address, and documents, then submit again.
                             @else
-                                Submit your personal details, residential address, and a government-issued ID to verify your identity. You can deposit funds now, but trading, investing, and withdrawals stay locked until approval.
+                                Submit your personal details, residential address, and a government-issued ID to verify your identity. You can deposit funds now, but trading, investing, and withdrawals unlock once verification completes.
                             @endif
                         </p>
                     </div>
@@ -126,7 +126,7 @@
                         </div>
                         @if ($status === 'verified')
                             <div class="rounded-lg bg-gray-50 p-3">
-                                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Approved</p>
+                                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Verified</p>
                                 <p class="mt-1 text-sm font-semibold text-gray-900">{{ $kyc['approved_at'] ?? '-' }}</p>
                             </div>
                         @endif

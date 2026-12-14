@@ -45,8 +45,8 @@
 @endphp
 
 @section('content')
-    <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-        <section class="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+    <div class="flex flex-col gap-5 md:flex-row md:items-start">
+        <section class="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 md:flex-1">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">Deposit</p>
                 <p class="mt-1 text-xs text-gray-500">Enter any amount and choose a payment method to continue.</p>
@@ -71,12 +71,12 @@
                 <div>
                     <h3 class="text-sm font-bold text-gray-900">Choose payment method from the list below</h3>
 
-                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div class="mt-3 grid gap-3 sm:grid-cols-2" data-method-group>
                         @foreach ($methods as $method)
                             <label class="block cursor-pointer">
                                 <input type="radio" name="method" value="{{ $method['id'] }}" class="peer sr-only" required {{ $loop->first ? 'checked' : '' }}>
 
-                                <div class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-gray-300 peer-checked:border-[#256A46] peer-checked:bg-[#256A46]/5 peer-checked:ring-1 peer-checked:ring-[#256A46]/40 peer-checked:[&_svg]:opacity-100">
+                                <div data-method-card class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 transition hover:border-gray-300 peer-checked:border-[#256A46] peer-checked:bg-[#256A46]/5 peer-checked:ring-1 peer-checked:ring-[#256A46]/40">
                                     <span class="flex min-w-0 items-center gap-3">
                                         <span class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-50">
                                             @if ($method['logo'])
@@ -91,8 +91,8 @@
                                         </span>
                                     </span>
 
-                                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-gray-300 bg-transparent">
-                                        <svg class="h-3.5 w-3.5 text-[#256A46] opacity-0 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"></path></svg>
+                                    <span data-method-indicator class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-transparent transition">
+                                        <span data-method-dot class="h-2.5 w-2.5 rounded-full bg-[#256A46]" style="opacity: 0; transition: opacity 150ms ease;"></span>
                                     </span>
                                 </div>
                             </label>
@@ -106,7 +106,7 @@
             </form>
         </section>
 
-        <aside class="min-w-0 space-y-4">
+        <aside class="w-full space-y-4 md:w-80 md:shrink-0">
             <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <div class="rounded-xl border border-[#256A46] bg-[#256A46]/5 p-4">
                     <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500">Total Deposit</p>
@@ -140,6 +140,41 @@
 
             amountInput.addEventListener('input', formatTotal);
             formatTotal();
+
+            const methodInputs = Array.from(document.querySelectorAll('input[name="method"]'));
+
+            const syncMethods = function () {
+                methodInputs.forEach(function (input) {
+                    const card = input.nextElementSibling;
+
+                    if (!card) {
+                        return;
+                    }
+
+                    const indicator = card.querySelector('[data-method-indicator]');
+                    const dot = card.querySelector('[data-method-dot]');
+
+                    if (!indicator || !dot) {
+                        return;
+                    }
+
+                    if (input.checked) {
+                        indicator.style.borderColor = '#256A46';
+                        indicator.style.backgroundColor = 'rgba(37, 106, 70, 0.1)';
+                        dot.style.opacity = '1';
+                    } else {
+                        indicator.style.borderColor = '';
+                        indicator.style.backgroundColor = '';
+                        dot.style.opacity = '0';
+                    }
+                });
+            };
+
+            methodInputs.forEach(function (input) {
+                input.addEventListener('change', syncMethods);
+            });
+
+            syncMethods();
         });
     </script>
 @endpush
