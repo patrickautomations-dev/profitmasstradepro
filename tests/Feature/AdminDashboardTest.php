@@ -278,6 +278,7 @@ class AdminDashboardTest extends TestCase
             ->getJson(route('admin.notifications', ['since' => now()->subMinute()->toIso8601String()]))
             ->assertOk()
             ->assertJsonPath('count', 1)
+            ->assertJsonPath('deposit_count', 1)
             ->assertJsonPath('items.0.name', $this->member->name)
             ->assertJsonPath('items.0.description', 'Requested a $500.00 BTC deposit');
     }

@@ -59,6 +59,7 @@ class AdminController extends Controller
 
         return response()->json([
             'count' => (clone $query)->count(),
+            'deposit_count' => (clone $query)->where('type', 'deposit.request')->count(),
             'latest_at' => $newest?->created_at?->toIso8601String(),
             'items' => (clone $query)->latest()->with('user')->limit(5)->get()->map(fn (UserActivity $activity) => [
                 'name' => $activity->user?->name ?? 'Member',

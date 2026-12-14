@@ -10,6 +10,7 @@
         ['label' => 'Withdrawals', 'route' => 'admin.withdrawals', 'icon' => 'arrow-up-from-line', 'active' => request()->routeIs('admin.withdrawals')],
     ];
     $initials = collect(explode(' ', $admin['name'] ?? 'Administrator'))->filter()->take(2)->map(fn ($part) => strtoupper(substr($part, 0, 1)))->implode('');
+    $pendingDepositCount = \App\Models\Deposit::query()->where('status', 'Pending')->count();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -87,6 +88,8 @@
         }
 
         .admin-bell-ring { animation: admin-bell-ring 900ms ease-in-out; transform-origin: top center; }
+
+        .admin-deposit-bell-ring { animation: admin-bell-ring 700ms ease-in-out 3; transform-origin: top center; }
     </style>
     @stack('styles')
 </head>
@@ -123,6 +126,12 @@
                 <a href="{{ route($item['route']) }}" class="admin-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium {{ $item['active'] ? 'bg-white/10 text-white shadow-inner' : 'text-white/55 hover:bg-white/[0.07] hover:text-white' }}">
                     <i data-lucide="{{ $item['icon'] }}" class="h-[17px] w-[17px] {{ $item['active'] ? 'text-[#e7ce79]' : 'text-white/45' }}"></i>
                     <span>{{ $item['label'] }}</span>
+                    @if ($item['route'] === 'admin.deposits')
+                        <span id="adminDepositBell" class="relative ml-auto {{ $pendingDepositCount > 0 ? 'flex' : 'hidden' }} h-5 w-5 items-center justify-center text-[#e7ce79]" title="New deposit request">
+                            <i data-lucide="bell" id="adminDepositBellIcon" class="h-4 w-4 {{ $pendingDepositCount > 0 ? 'admin-deposit-bell-ring' : '' }}"></i>
+                            <span id="adminDepositBellCount" class="absolute -right-2 -top-1.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-red-500 px-1 text-[8px] font-bold leading-none text-white">{{ $pendingDepositCount > 99 ? '99+' : max($pendingDepositCount, 1) }}</span>
+                        </span>
+                    @endif
                 </a>
             @endforeach
         </nav>
@@ -211,6 +220,9 @@
             const bellIcon = document.getElementById('adminNotificationBellIcon');
             const dot = document.getElementById('adminNotificationDot');
             const countEl = document.getElementById('adminNotificationCount');
+            const depositBell = document.getElementById('adminDepositBell');
+            const depositBellIcon = document.getElementById('adminDepositBellIcon');
+            const depositCountEl = document.getElementById('adminDepositBellCount');
 
             if (!bell || !bellIcon || !dot || !countEl) {
                 return;
@@ -219,6 +231,7 @@
             const endpoint = @json(route('admin.notifications'));
             let since = @json(now()->toIso8601String());
             let total = 0;
+            let depositTotal = @json($pendingDepositCount);
 
             function showBadge() {
                 dot.classList.remove('hidden');
@@ -233,6 +246,27 @@
                 window.setTimeout(function () {
                     bellIcon.classList.remove('admin-bell-ring');
                 }, 1000);
+            }
+
+            function ringDepositBell() {
+                if (!depositBell || !depositBellIcon) {
+                    return;
+                }
+
+                depositBell.classList.remove('hidden');
+                depositBell.classList.add('flex');
+                depositBellIcon.classList.remove('admin-deposit-bell-ring');
+                void depositBellIcon.offsetWidth;
+                depositBellIcon.classList.add('admin-deposit-bell-ring');
+                window.setTimeout(function () {
+                    depositBellIcon.classList.remove('admin-deposit-bell-ring');
+                }, 2300);
+            }
+
+            function showDepositBadge() {
+                if (depositCountEl) {
+                    depositCountEl.textContent = depositTotal > 99 ? '99+' : String(depositTotal);
+                }
             }
 
             async function poll() {
@@ -250,6 +284,12 @@
 
                     if (data.latest_at && data.latest_at !== since) {
                         since = data.latest_at;
+                    }
+
+                    if (data.deposit_count > 0) {
+                        depositTotal += data.deposit_count;
+                        showDepositBadge();
+                        ringDepositBell();
                     }
 
                     if (data.count > 0) {
@@ -275,8 +315,8 @@
                 dot.classList.add('hidden');
             });
 
-            window.setTimeout(poll, 1200);
-            window.setInterval(poll, 15000);
+            window.setTimeout(poll, 1000);
+            window.setInterval(poll, 5000);
         })();
     </script>
     @stack('scripts')
