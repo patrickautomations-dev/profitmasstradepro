@@ -32,6 +32,16 @@
         <div class="admin-card p-5">
             <div class="flex items-start justify-between">
                 <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a948b]">Active investments</p>
+                    <p class="mt-2 text-[26px] font-semibold tracking-tight text-[#1f2b23]">${{ number_format($stats['investments_active_total'], 2) }}</p>
+                    <p class="mt-1 text-[11px] text-[#8a948b]">{{ number_format($stats['investments_active']) }} active / {{ number_format($stats['investments_pending']) }} pending</p>
+                </div>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#256A46]/[0.08] text-[#256A46]"><i data-lucide="pie-chart" class="h-4 w-4"></i></span>
+            </div>
+        </div>
+        <div class="admin-card p-5">
+            <div class="flex items-start justify-between">
+                <div>
                     <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a948b]">Deposits approved</p>
                     <p class="mt-2 text-[26px] font-semibold tracking-tight text-[#1f2b23]">${{ number_format($stats['deposits'], 2) }}</p>
                     <p class="mt-1 text-[11px] text-[#8a948b]">{{ number_format($stats['deposits_pending']) }} awaiting review / {{ number_format($stats['deposits_count']) }} total</p>
@@ -49,16 +59,46 @@
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i data-lucide="arrow-up-from-line" class="h-4 w-4"></i></span>
             </div>
         </div>
-        <div class="admin-card p-5">
-            <div class="flex items-start justify-between">
-                <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a948b]">Trading activity</p>
-                    <p class="mt-2 text-[26px] font-semibold tracking-tight text-[#1f2b23]">{{ number_format($stats['trades'] + $stats['stock_orders'] + $stats['option_orders']) }}</p>
-                    <p class="mt-1 text-[11px] text-[#8a948b]">{{ number_format($stats['trades']) }} trades / {{ number_format($stats['stock_orders']) }} stocks / {{ number_format($stats['option_orders']) }} options</p>
-                    <p class="mt-0.5 text-[10px] text-[#a6afa8]">${{ number_format($stats['stock_volume'], 2) }} stock volume</p>
-                </div>
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#d4af37]/15 text-[#a58217]"><i data-lucide="candlestick-chart" class="h-4 w-4"></i></span>
+    </div>
+
+    <div class="mt-5 admin-card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-[#edf0eb] px-5 py-4">
+            <div>
+                <h2 class="text-[13px] font-semibold text-[#25312a]">Active investments</h2>
+                <p class="mt-0.5 text-[10px] text-[#8a948b]">Latest member investment plans currently active.</p>
             </div>
+            <a href="{{ route('admin.users') }}" class="text-[10px] font-semibold text-[#256A46] hover:underline">View members</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Plan</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Started</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($activeInvestments as $investment)
+                        <tr>
+                            <td>
+                                <a href="{{ route('admin.user', $investment->user_id) }}" class="font-semibold text-[#256A46] hover:underline">{{ $investment->user?->name ?? 'Deleted user' }}</a>
+                                <p class="mt-0.5 text-[11px] text-[#95a097]">{{ $investment->user?->email }}</p>
+                            </td>
+                            <td class="text-[12px] font-medium">{{ $investment->plan_name }}</td>
+                            <td class="font-mono text-[12px] font-semibold text-[#2c382f]">${{ number_format((float) $investment->amount, 2) }}</td>
+                            <td>@include('admin.partials.status-badge', ['status' => $investment->status])</td>
+                            <td class="whitespace-nowrap text-[11px] text-[#8d978f]">{{ $investment->created_at->format('M j, Y H:i') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-10 text-center text-[12px] text-[#95a097]">No active investments yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 

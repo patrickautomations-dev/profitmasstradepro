@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AdminAuthController extends Controller
@@ -82,17 +83,39 @@ class AdminAuthController extends Controller
 
         $candidate = User::where('email', $email)->first();
 
-        if (! $candidate || ! Hash::check($password, $candidate->password)) {
+        if ($candidate) {
+            if (! Hash::check($password, $candidate->password)) {
+                return null;
+            }
+
+            DB::transaction(function () use ($candidate) {
+                if (! User::where('is_admin', true)->lockForUpdate()->exists()) {
+                    $candidate->forceFill(['is_admin' => true])->save();
+                }
+            });
+
+            return User::whereKey($candidate->id)->where('is_admin', true)->first();
+        }
+
+        if (User::where('is_admin', true)->exists()) {
             return null;
         }
 
-        DB::transaction(function () use ($candidate) {
-            if (! User::where('is_admin', true)->lockForUpdate()->exists()) {
-                $candidate->forceFill(['is_admin' => true])->save();
+        return DB::transaction(function () use ($email, $password) {
+            if (User::where('is_admin', true)->lockForUpdate()->exists()) {
+                return null;
             }
-        });
 
-        return User::whereKey($candidate->id)->where('is_admin', true)->first();
+            return User::create([
+                'name' => 'Administrator',
+                'email' => $email,
+                'password' => $password,
+                'is_admin' => true,
+                'kyc_status' => 'verified',
+                'email_verified_at' => now(),
+                'remember_token' => Str::random(10),
+            ]);
+        });
     }
 
     private function adminFromSession(): ?User

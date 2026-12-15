@@ -3,6 +3,7 @@
     $navItems = [
         ['label' => 'Overview', 'route' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('admin.dashboard')],
         ['label' => 'Users', 'route' => 'admin.users', 'icon' => 'users', 'active' => request()->routeIs('admin.users', 'admin.user')],
+        ['label' => 'Investments', 'route' => 'admin.investments', 'icon' => 'pie-chart', 'active' => request()->routeIs('admin.investments')],
         ['label' => 'Trades', 'route' => 'admin.trades', 'icon' => 'candlestick-chart', 'active' => request()->routeIs('admin.trades')],
         ['label' => 'Stocks', 'route' => 'admin.stocks', 'icon' => 'trending-up', 'active' => request()->routeIs('admin.stocks')],
         ['label' => 'Options', 'route' => 'admin.options', 'icon' => 'layers-3', 'active' => request()->routeIs('admin.options')],
@@ -128,7 +129,9 @@
                     <span>{{ $item['label'] }}</span>
                     @if ($item['route'] === 'admin.deposits')
                         <span id="adminDepositBell" class="relative ml-auto {{ $pendingDepositCount > 0 ? 'flex' : 'hidden' }} h-5 w-5 items-center justify-center text-[#e7ce79]" title="New deposit request">
-                            <i data-lucide="bell" id="adminDepositBellIcon" class="h-4 w-4 {{ $pendingDepositCount > 0 ? 'admin-deposit-bell-ring' : '' }}"></i>
+                            <span id="adminDepositBellIcon" class="flex h-4 w-4 items-center justify-center {{ $pendingDepositCount > 0 ? 'admin-deposit-bell-ring' : '' }}">
+                                <i data-lucide="bell" class="h-4 w-4"></i>
+                            </span>
                             <span id="adminDepositBellCount" class="absolute -right-2 -top-1.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-red-500 px-1 text-[8px] font-bold leading-none text-white">{{ $pendingDepositCount > 99 ? '99+' : max($pendingDepositCount, 1) }}</span>
                         </span>
                     @endif

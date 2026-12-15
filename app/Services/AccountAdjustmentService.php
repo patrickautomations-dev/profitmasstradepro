@@ -25,7 +25,7 @@ class AccountAdjustmentService
         $amount = round(abs($amount), 2);
 
         [$balanceDelta, $realizedDelta] = match ($type) {
-            'credit', 'deposit', 'withdrawal_refund' => [$amount, 0.0],
+            'credit', 'deposit', 'withdrawal_refund', 'investment_refund' => [$amount, 0.0],
             'debit' => [-$amount, 0.0],
             'profit' => [$amount, $amount],
             'loss', 'reverse_profit' => [-$amount, -$amount],

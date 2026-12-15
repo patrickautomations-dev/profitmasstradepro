@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AccountAdjustment;
 use App\Models\Deposit;
+use App\Models\Investment;
 use App\Models\OptionOrder;
 use App\Models\StockOrder;
 use App\Models\StockPosition;
@@ -143,6 +144,24 @@ class AdminDashboardTest extends TestCase
         $this->assertFalse($outsider->fresh()->is_admin);
     }
 
+
+    public function test_first_admin_login_creates_admin_account_when_none_exists(): void
+    {
+        User::query()->update(['is_admin' => false]);
+
+        $this->post('/admin/login', [
+            'email' => 'owner@profitmasstradepro.test',
+            'password' => 'StrongPass123',
+        ])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('profitmasstradepro_admin.email', 'owner@profitmasstradepro.test');
+
+        $owner = User::where('email', 'owner@profitmasstradepro.test')->first();
+
+        $this->assertNotNull($owner);
+        $this->assertTrue($owner->is_admin);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('StrongPass123', $owner->password));
+    }
     public function test_administrators_cannot_sign_in_while_a_member_is_signed_in(): void
     {
         $this->withSession($this->memberSession())
@@ -578,5 +597,53 @@ class AdminDashboardTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
+    }
+
+    public function test_administrators_can_approve_and_reject_investment_plans(): void
+    {
+        $this->member->update(['trading_balance' => 1000]);
+
+        $pending = Investment::create([
+            'user_id' => $this->member->id,
+            'plan' => 'beginner',
+            'plan_name' => 'Beginner Plan',
+            'amount' => 1000,
+            'status' => 'Pending',
+        ]);
+
+        $this->withSession($this->adminSession())
+            ->from('/admin/users/'.$this->member->id)
+            ->post(route('admin.investments.approve', $pending))
+            ->assertRedirect('/admin/users/'.$this->member->id)
+            ->assertSessionHas('status');
+
+        $this->assertSame('Active', $pending->fresh()->status);
+        $this->assertSame(1000.0, (float) $this->member->fresh()->trading_balance);
+
+        $rejected = Investment::create([
+            'user_id' => $this->member->id,
+            'plan' => 'beginner',
+            'plan_name' => 'Beginner Plan',
+            'amount' => 1000,
+            'status' => 'Pending',
+        ]);
+
+        $this->withSession($this->adminSession())
+            ->from('/admin/users/'.$this->member->id)
+            ->post(route('admin.investments.reject', $rejected))
+            ->assertRedirect('/admin/users/'.$this->member->id)
+            ->assertSessionHas('status');
+
+        $this->member->refresh();
+        $rejected->refresh();
+
+        $this->assertSame('Rejected', $rejected->status);
+        $this->assertSame(2000.0, (float) $this->member->trading_balance);
+
+        $this->assertDatabaseHas('account_adjustments', [
+            'user_id' => $this->member->id,
+            'type' => 'investment_refund',
+            'amount' => 1000.00,
+        ]);
     }
 }

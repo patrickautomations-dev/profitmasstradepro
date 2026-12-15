@@ -91,6 +91,10 @@
                     <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Dashboard</span>
                 </a>
+                <a href="{{ route('investment.plan') }}" aria-label="Investment Plans" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white">
+                    <i data-lucide="pie-chart" class="h-5 w-5"></i>
+                    <span class="sidebar-tooltip" aria-hidden="true">Investment Plans</span>
+                </a>
                 <a href="{{ route('deposit.show') }}" aria-label="Deposit" class="sidebar-link flex h-11 w-11 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white">
                     <i data-lucide="arrow-down-to-line" class="h-5 w-5"></i>
                     <span class="sidebar-tooltip" aria-hidden="true">Deposit</span>
@@ -222,18 +226,14 @@
                 <div class="mx-auto max-w-[1400px] space-y-6">
                     <!-- Quick actions -->
                     <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                        <div class="grid grid-cols-2 sm:grid-cols-4">
-                            <a href="{{ route('deposit.show') }}" class="flex items-center justify-center gap-2 border-b border-r border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 sm:border-b-0">
+                        <div class="grid grid-cols-1 sm:grid-cols-3">
+                            <a href="{{ route('deposit.show') }}" class="flex items-center justify-center gap-2 border-b border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 sm:border-b-0 sm:border-r">
                                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="arrow-down-to-line" class="h-4 w-4"></i></span>
                                 Deposit
                             </a>
-                            <a href="{{ $kycStatus === 'verified' ? route('withdraw.show') : route('kyc.status') }}" class="flex items-center justify-center gap-2 border-b border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 sm:border-b-0 sm:border-r" title="{{ $kycStatus === 'verified' ? 'Withdraw funds' : 'Complete KYC to unlock withdrawals' }}">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="{{ $kycStatus === 'verified' ? 'arrow-up-from-line' : 'lock' }}" class="h-4 w-4"></i></span>
-                                Withdraw
-                            </a>
-                            <a href="{{ $kycStatus === 'verified' ? route('trade') : route('kyc.status') }}" class="flex items-center justify-center gap-2 border-r border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50" title="{{ $kycStatus === 'verified' ? 'Open trading terminal' : 'Complete KYC to unlock trading' }}">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="{{ $kycStatus === 'verified' ? 'candlestick-chart' : 'lock' }}" class="h-4 w-4"></i></span>
-                                Trade
+                            <a href="{{ route('investment.plan') }}" class="flex items-center justify-center gap-2 border-b border-gray-100 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 sm:border-b-0 sm:border-r">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="pie-chart" class="h-4 w-4"></i></span>
+                                Invest
                             </a>
                             <a href="{{ route('kyc.status') }}" class="flex items-center justify-center gap-2 px-4 py-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]"><i data-lucide="badge-check" class="h-4 w-4"></i></span>
@@ -295,14 +295,14 @@
                                     <p class="mt-1 text-lg font-semibold">$500</p>
                                 </div>
                                 <div>
-                                    <p class="text-sm text-white/60">Minimum Withdrawal</p>
-                                    <p class="mt-1 text-lg font-semibold">$1,000</p>
+                                    <p class="text-sm text-white/60">Available Balance</p>
+                                    <p class="mt-1 text-lg font-semibold">${{ number_format((float) $available, 2) }}</p>
                                 </div>
                             </div>
 
                             <div class="mt-6 flex gap-3">
                                 <a href="{{ route('deposit.show') }}" class="flex-1 rounded-lg bg-white px-4 py-2.5 text-center text-sm font-semibold text-[#123754] transition hover:bg-white/90">Deposit</a>
-                                <a href="{{ $kycStatus === 'verified' ? route('withdraw.show') : route('kyc.status') }}" class="flex-1 rounded-lg border border-white/30 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-white/10">Withdraw</a>
+                                <a href="{{ route('investment.plan') }}" class="flex-1 rounded-lg border border-white/30 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-white/10">Invest</a>
                             </div>
                         </div>
                     </div>

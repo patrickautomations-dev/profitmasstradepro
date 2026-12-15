@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Deposit;
+use App\Models\Investment;
 use App\Models\OptionOrder;
 use App\Models\StockOrder;
 use App\Models\StockPosition;
@@ -22,6 +23,12 @@ class AdminController extends Controller
     public function dashboard()
     {
         return view('admin.dashboard', [
+            'activeInvestments' => Investment::query()
+                ->with('user')
+                ->where('status', 'Active')
+                ->latest()
+                ->limit(6)
+                ->get(),
             'stats' => [
                 'users' => User::count(),
                 'new_users' => User::where('created_at', '>=', now()->subDays(7))->count(),
@@ -31,6 +38,9 @@ class AdminController extends Controller
                 'deposits_pending' => Deposit::where('status', 'Pending')->count(),
                 'withdrawals' => (float) Withdrawal::sum('amount'),
                 'withdrawals_pending' => Withdrawal::where('status', 'Pending')->count(),
+                'investments_active' => Investment::where('status', 'Active')->count(),
+                'investments_pending' => Investment::where('status', 'Pending')->count(),
+                'investments_active_total' => (float) Investment::where('status', 'Active')->sum('amount'),
                 'trades' => Trade::count(),
                 'option_orders' => OptionOrder::count(),
                 'stock_orders' => StockOrder::count(),
@@ -97,7 +107,7 @@ class AdminController extends Controller
 
     public function user(User $user)
     {
-        $user->loadCount(['deposits', 'withdrawals', 'trades', 'optionOrders', 'stockOrders', 'stockPositions']);
+        $user->loadCount(['deposits', 'withdrawals', 'trades', 'optionOrders', 'stockOrders', 'stockPositions', 'investments']);
 
         $realizedCrypto = (float) $user->trades()->whereNotNull('realized_pnl')->sum('realized_pnl');
         $realizedOptions = (float) $user->optionOrders()->whereNotNull('realized_pnl')->sum('realized_pnl');
@@ -108,6 +118,7 @@ class AdminController extends Controller
             'kyc' => $user->kycSummary(),
             'deposits' => $user->deposits()->latest()->limit(50)->get(),
             'withdrawals' => $user->withdrawals()->latest()->limit(50)->get(),
+            'investments' => $user->investments()->latest()->limit(50)->get(),
             'trades' => $user->trades()->latest()->limit(50)->get(),
             'optionOrders' => $user->optionOrders()->latest()->limit(50)->get(),
             'stockOrders' => $user->stockOrders()->latest()->limit(50)->get(),
@@ -118,6 +129,7 @@ class AdminController extends Controller
             'totals' => [
                 'deposits' => (float) $user->deposits()->sum('amount'),
                 'withdrawals' => (float) $user->withdrawals()->sum('amount'),
+                'invested' => (float) $user->investments()->where('status', 'Active')->sum('amount'),
                 'realized_crypto' => $realizedCrypto,
                 'realized_options' => $realizedOptions,
                 'realized_stocks' => $realizedStocks,
@@ -230,6 +242,56 @@ class AdminController extends Controller
         });
 
         return back()->with('status', 'Deposit approved and credited to the member’s balance.');
+    }
+
+    public function approveInvestment(Investment $investment, ActivityLogger $activities)
+    {
+        if ($investment->status !== 'Pending') {
+            return back()->with('error', 'Only pending investment requests can be approved.');
+        }
+
+        $investment->update(['status' => 'Active']);
+
+        $activities->log($investment->user, 'investment.approve', 'Investment of $'.number_format((float) $investment->amount, 2).' in '.$investment->plan_name.' approved by administrator', [
+            'investment_id' => $investment->id,
+            'amount' => (float) $investment->amount,
+            'plan' => $investment->plan,
+        ]);
+
+        return back()->with('status', 'Investment approved and activated.');
+    }
+
+    public function rejectInvestment(
+        Investment $investment,
+        AccountAdjustmentService $adjustments,
+        ActivityLogger $activities,
+    ) {
+        if ($investment->status !== 'Pending') {
+            return back()->with('error', 'Only pending investment requests can be rejected.');
+        }
+
+        DB::transaction(function () use ($investment, $adjustments, $activities) {
+            $user = $investment->user;
+
+            $adjustment = $adjustments->apply(
+                $user,
+                'investment_refund',
+                (float) $investment->amount,
+                $this->adminUser(),
+                'Refund for rejected '.$investment->plan_name.' investment #'.$investment->id,
+            );
+
+            $investment->update(['status' => 'Rejected']);
+
+            $activities->log($user, 'investment.reject', 'Investment of $'.number_format((float) $investment->amount, 2).' in '.$investment->plan_name.' rejected and refunded by administrator', [
+                'investment_id' => $investment->id,
+                'adjustment_id' => $adjustment->id,
+                'amount' => (float) $investment->amount,
+                'plan' => $investment->plan,
+            ]);
+        });
+
+        return back()->with('status', 'Investment rejected and the reserved funds refunded.');
     }
 
     public function rejectDeposit(
@@ -411,6 +473,25 @@ class AdminController extends Controller
         return view('admin.options', [
             'optionOrders' => $optionOrders,
             'filterUser' => $filterUser,
+        ]);
+    }
+
+    public function investments(Request $request)
+    {
+        $filterUser = $this->filteredUser($request);
+
+        $query = Investment::query()
+            ->when($filterUser, fn ($query) => $query->where('user_id', $filterUser->id));
+
+        $activeTotal = (float) (clone $query)->where('status', 'Active')->sum('amount');
+        $pending = (clone $query)->where('status', 'Pending')->count();
+        $investments = $query->with('user')->latest()->paginate(30)->withQueryString();
+
+        return view('admin.investments', [
+            'investments' => $investments,
+            'filterUser' => $filterUser,
+            'activeTotal' => $activeTotal,
+            'pending' => $pending,
         ]);
     }
 

@@ -369,6 +369,58 @@
             <section class="admin-card overflow-hidden">
                 <div class="flex items-center justify-between border-b border-[#edf0eb] px-5 py-4">
                     <div>
+                        <h2 class="text-[13px] font-semibold text-[#25312a]">Investments</h2>
+                        <p class="mt-0.5 text-[10px] text-[#8a948b]">{{ $member->investments_count }} plan request{{ $member->investments_count === 1 ? '' : 's' }}. Active: ${{ number_format($totals['invested'], 2) }}</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Plan</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($investments as $investment)
+                                <tr>
+                                    <td class="text-[12px] font-medium">{{ $investment->plan_name }}</td>
+                                    <td class="font-mono text-[12px] font-semibold text-[#2c382f]">${{ number_format((float) $investment->amount, 2) }}</td>
+                                    <td>@include('admin.partials.status-badge', ['status' => $investment->status])</td>
+                                    <td class="whitespace-nowrap text-[11px] text-[#8d978f]">{{ $investment->created_at->format('M j, Y H:i') }}</td>
+                                    <td>
+                                        @if ($investment->status === 'Pending')
+                                            <div class="flex items-center gap-1.5">
+                                                <form action="{{ route('admin.investments.approve', $investment) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="rounded-md bg-[#256A46] px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-[#1d5738]">Approve</button>
+                                                </form>
+                                                <form action="{{ route('admin.investments.reject', $investment) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-[10px] font-semibold text-red-600 transition hover:bg-red-100">Reject</button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <span class="text-[10px] text-[#aab3ac]">No action</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-10 text-center text-[12px] text-[#95a097]">No investments recorded yet.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-card overflow-hidden">
+                <div class="flex items-center justify-between border-b border-[#edf0eb] px-5 py-4">
+                    <div>
                         <h2 class="text-[13px] font-semibold text-[#25312a]">Deposits</h2>
                         <p class="mt-0.5 text-[10px] text-[#8a948b]">{{ $member->deposits_count }} funding events.</p>
                     </div>
@@ -376,7 +428,9 @@
                 </div>
                 @include('admin.partials.deposit-table', ['deposits' => $deposits, 'showUser' => false])
             </section>
+        </div>
 
+        <div class="grid gap-5 xl:grid-cols-2">
             <section class="admin-card overflow-hidden">
                 <div class="flex items-center justify-between border-b border-[#edf0eb] px-5 py-4">
                     <div>

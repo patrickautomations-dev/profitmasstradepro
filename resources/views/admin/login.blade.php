@@ -59,7 +59,7 @@
 
                     @if ($firstAdmin ?? false)
                         <div class="mb-5 rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10 px-4 py-3 text-[11.5px] leading-relaxed text-[#f3e4ad]">
-                            This installation has no administrator yet. The first valid account to sign in here becomes the administrator.
+                            No admin account exists yet. The first email and password you sign in with here will become the administrator account for this website.
                         </div>
                     @endif
 

@@ -89,6 +89,10 @@ Route::middleware(EnsureAdmin::class)->prefix('admin')->name('admin.')->group(fu
     Route::get('/trades', [AdminController::class, 'trades'])->name('trades');
     Route::get('/stocks', [AdminController::class, 'stocks'])->name('stocks');
     Route::get('/options', [AdminController::class, 'options'])->name('options');
+    Route::get('/investments', [AdminController::class, 'investments'])->name('investments');
+    Route::post('/investments/{investment}/approve', [AdminController::class, 'approveInvestment'])->name('investments.approve');
+    Route::post('/investments/{investment}/reject', [AdminController::class, 'rejectInvestment'])->name('investments.reject');
+
     Route::get('/deposits', [AdminController::class, 'deposits'])->name('deposits');
     Route::post('/deposits/{deposit}/approve', [AdminController::class, 'approveDeposit'])->name('deposits.approve');
     Route::post('/deposits/{deposit}/reject', [AdminController::class, 'rejectDeposit'])->name('deposits.reject');

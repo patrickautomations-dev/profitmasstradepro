@@ -116,7 +116,7 @@ class DashboardPagesSmokeTest extends TestCase
             'plan' => 'beginner',
             'plan_name' => 'Beginner Plan',
             'amount' => 1000,
-            'status' => 'Active',
+            'status' => 'Pending',
         ]);
 
         $this->withSession($this->userSession())

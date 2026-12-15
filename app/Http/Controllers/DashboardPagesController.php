@@ -85,11 +85,11 @@ class DashboardPagesController extends Controller
             'plan' => $plan['slug'],
             'plan_name' => $plan['name'],
             'amount' => $amount,
-            'status' => 'Active',
+            'status' => 'Pending',
         ]);
 
         if ($user) {
-            $this->activities->log($user, 'investment.open', 'Started the '.$plan['name'].' with $'.number_format($amount, 2).' from balance', [
+            $this->activities->log($user, 'investment.request', 'Requested the '.$plan['name'].' with $'.number_format($amount, 2).' from balance', [
                 'plan' => $plan['slug'],
                 'amount' => $amount,
             ]);
@@ -97,7 +97,7 @@ class DashboardPagesController extends Controller
 
         return redirect()
             ->route('investment.plan')
-            ->with('status', 'Your '.$plan['name'].' investment of $'.number_format($amount, 2).' is now active.');
+            ->with('status', 'Your '.$plan['name'].' investment of $'.number_format($amount, 2).' has been submitted for approval.');
     }
 
     public function depositPayment(Request $request)
