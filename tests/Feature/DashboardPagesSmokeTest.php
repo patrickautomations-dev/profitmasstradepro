@@ -82,6 +82,53 @@ class DashboardPagesSmokeTest extends TestCase
         }
     }
 
+    public function test_trading_signal_starts_at_zero_and_scales_with_confirmed_deposits_up_to_one_hundred_percent(): void
+    {
+        $this->withSession($this->userSession())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Trading Signal')
+            ->assertSee('Signal strength grows with every confirmed deposit.')
+            ->assertDontSee('up to $100,000')
+            ->assertSee('data-signal-strength>0%', false);
+
+        Deposit::create([
+            'user_id' => $this->user->id,
+            'method' => 'BTC',
+            'amount' => 25000,
+            'status' => 'Pending',
+        ]);
+
+        $this->withSession($this->userSession())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('data-signal-strength>0%', false);
+
+        Deposit::create([
+            'user_id' => $this->user->id,
+            'method' => 'BTC',
+            'amount' => 50000,
+            'status' => 'Approved',
+        ]);
+
+        $this->withSession($this->userSession())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('data-signal-strength>50%', false);
+
+        Deposit::create([
+            'user_id' => $this->user->id,
+            'method' => 'USDT',
+            'amount' => 70000,
+            'status' => 'Approved',
+        ]);
+
+        $this->withSession($this->userSession())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('data-signal-strength>100%', false);
+    }
+
     public function test_deposit_payment_page_shows_the_wallet_address(): void
     {
         $this->withSession($this->userSession())

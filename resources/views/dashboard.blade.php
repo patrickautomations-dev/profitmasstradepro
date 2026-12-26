@@ -242,6 +242,28 @@
                         </div>
                     </div>
 
+                    <!-- Trading signal -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-[#256A46]/10 text-[#256A46]">
+                                    <i data-lucide="radio" class="h-5 w-5"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-base font-semibold text-gray-900">Trading Signal</h3>
+                                    <p class="text-sm text-gray-500">Signal strength grows with every confirmed deposit.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-3xl font-semibold tracking-tight text-[#256A46]" data-signal-strength>{{ rtrim(rtrim(number_format($signalStrength, 1, '.', ''), '0'), '.') }}%</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 h-3 w-full overflow-hidden rounded-full bg-gray-100">
+                            <div class="h-full rounded-full bg-[#256A46] transition-all duration-500" style="width: {{ $signalStrength }}%"></div>
+                        </div>
+                    </div>
+
                     <!-- Profile + wallet -->
                     <div class="grid gap-6 lg:grid-cols-2">
                         <div id="profile" class="dash-card p-6">

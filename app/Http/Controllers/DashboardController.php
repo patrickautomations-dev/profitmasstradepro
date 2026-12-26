@@ -49,6 +49,9 @@ class DashboardController extends Controller
 
         $lastDeposit = $record?->deposits()->latest()->first();
         $lastWithdrawal = $record?->withdrawals()->latest()->first();
+        $signalTarget = 100000.0;
+        $signalFunded = (float) ($record?->deposits()->where('status', 'Approved')->sum('amount') ?? 0);
+        $signalStrength = min(100.0, round(($signalFunded / $signalTarget) * 100, 1));
 
         return view('dashboard', [
             'user' => $user,
@@ -56,6 +59,9 @@ class DashboardController extends Controller
             'amount' => (float) session('onboarding.amount', 0),
             'referralCode' => strtoupper(substr(md5($user['email']), 0, 8)),
             'available' => $this->wallet->balance(),
+            'signalStrength' => $signalStrength,
+            'signalFunded' => $signalFunded,
+            'signalTarget' => $signalTarget,
             'realizedPnl' => $this->wallet->realizedPnl(),
             'openPositions' => count($this->wallet->positions()) + count($this->wallet->optionPositions()) + count($this->wallet->stockPositions()),
             'lastDeposit' => $lastDeposit ? [
